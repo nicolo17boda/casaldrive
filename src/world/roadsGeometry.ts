@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import type { City } from "../geo/types";
+import { conformToTerrain } from './terrainGeometry';
 export function roadsGeometry(city: City, drivable: boolean) {
   const vertices: number[] = [];
   for (const road of city.roads.filter((r) => r.drivable === drivable)) {
@@ -42,5 +43,5 @@ export function roadsGeometry(city: City, drivable: boolean) {
   }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
-  return g;
+  return conformToTerrain(g, city, 0.06);
 }

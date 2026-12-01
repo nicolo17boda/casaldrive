@@ -11,6 +11,7 @@ import { buildingChunks, shape } from './geometry';
 import { roadsGeometry } from './roadsGeometry';
 import { asphaltTextures } from './asphalt';
 import type { City } from '../geo/types';
+import { conformToTerrain, terrainGeometry } from './terrainGeometry';
 
 export function material(scene: Scene, name: string, color: string) {
   const result = new StandardMaterial(name, scene);
@@ -59,7 +60,8 @@ export function geometryMesh(scene: Scene, name: string, geometry: BufferGeometr
 }
 
 export function createCityWorld(scene: Scene, city: City) {
-  const ground = CreateGround('ground', { width: 6000, height: 6000 }, scene);
+  const ground = city.terrain ? geometryMesh(scene, 'ground', terrainGeometry(city))
+    : CreateGround('ground', { width: 6000, height: 6000 }, scene);
   ground.material = material(scene, 'ground-material', '#c5c5ae');
   ground.isPickable = false;
   ground.freezeWorldMatrix();
@@ -72,9 +74,10 @@ export function createCityWorld(scene: Scene, city: City) {
   };
   const areaBatches = new Map<string, { kind: City['areas'][number]['kind']; parts: BufferGeometry[] }>();
   for (const area of city.areas) {
-    const geometry = new ShapeGeometry(shape(area.points, area.holes));
+    let geometry: BufferGeometry = new ShapeGeometry(shape(area.points, area.holes));
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, 0.025, 0);
+    geometry = conformToTerrain(geometry, city, 0.025);
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox!;
     // Same 200 m grid as buildings; retain useful frustum culling when driving.
@@ -111,7 +114,7 @@ export function createCityWorld(scene: Scene, city: City) {
     mesh.material = surface;
   }
   const buildings = material(scene, 'buildings-material', '#ffffff');
-  for (const { key, geometry } of buildingChunks(city.buildings)) {
+  for (const { key, geometry } of buildingChunks(city.buildings, city)) {
     geometryMesh(scene, `buildings-${key}`, geometry).material = buildings;
   }
 }

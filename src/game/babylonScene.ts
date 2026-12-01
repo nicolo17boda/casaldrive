@@ -18,6 +18,7 @@ import { A45S } from './vehicleSpecs';
 import { controls } from './input';
 import { cameraTravelFraction } from './cameraCollision';
 import type { City } from '../geo/types';
+import { terrainHeight, terrainPose } from '../geo/terrain';
 
 export interface GameProps {
   city: City;
@@ -57,7 +58,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   const chase = new FreeCamera('driving-camera', new Vector3(0, 6, 12), scene);
   const [left, top, right, bottom] = initial.city.bounds;
   const extent = Math.max(right - left, bottom - top);
-  const center = new Vector3((left + right) / 2, 0, (top + bottom) / 2);
+  const center = new Vector3((left + right) / 2, terrainHeight(initial.city, (left + right) / 2, (top + bottom) / 2), (top + bottom) / 2);
   const overview = new ArcRotateCamera('city-overview', 1, 0.7, extent, center, scene);
   overview.lowerRadiusLimit = 40;
   overview.upperRadiusLimit = extent * 3;
@@ -98,6 +99,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   let previousMode = -1;
   let attached = false;
   let initialized = false;
+  Object.assign(initial.vehicle, terrainPose(initial.city, initial.vehicle.x, initial.vehicle.z, initial.vehicle.yaw));
   const motion = new MotionInterpolator(initial.vehicle);
   const desired = new Vector3();
   const target = new Vector3();
@@ -144,8 +146,8 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     const pose = motion.advance(vehicle, delta, paused || cameraMode === 3, () => {
       stepVehicle(vehicle, controls, FIXED_STEP, city);
     });
-    car.position.set(pose.x, 0, pose.z);
-    car.rotation.y = pose.yaw;
+    car.position.set(pose.x, pose.y, pose.z);
+    car.rotation.set(pose.pitch, pose.yaw, pose.roll);
     for (const { pivot, tire, front } of wheels) {
       if (front) pivot.rotation.y = steeringAngle(vehicle.steering, vehicle.speed);
       if (!paused && cameraMode !== 3) tire.rotation.x -= vehicle.speed * Math.min(delta, 0.1) / A45S.wheelRadius;
@@ -156,9 +158,9 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     if (cameraMode === 3) return;
     const distance = cameraMode === 1 ? 5 : cameraMode === 2 ? 22 : cameraDistance;
     const sin = Math.sin(pose.yaw), cos = Math.cos(pose.yaw);
-    desired.set(pose.x + sin * distance, cameraMode === 2 ? 28 : cameraMode === 1 ? 3.6 : 5.5,
+    desired.set(pose.x + sin * distance, pose.y + (cameraMode === 2 ? 28 : cameraMode === 1 ? 3.6 : 5.5),
       pose.z + cos * distance);
-    target.set(pose.x - sin * 5, 1.2, pose.z - cos * 5);
+    target.set(pose.x - sin * 5, pose.y + 1.2, pose.z - cos * 5);
     const damping = 1 - Math.exp(-5 * Math.min(delta, 0.1));
     if (!initialized || Vector3.Distance(chase.position, desired) > 90) {
       chase.position.copyFrom(desired);
@@ -168,7 +170,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
       Vector3.LerpToRef(chase.position, desired, damping, chase.position);
       Vector3.LerpToRef(smoothTarget, target, damping, smoothTarget);
     }
-    anchor.set(pose.x, 1.8, pose.z);
+    anchor.set(pose.x, pose.y + 1.8, pose.z);
     const travel = cameraTravelFraction(anchor, chase.position, city);
     Vector3.LerpToRef(anchor, chase.position, travel, chase.position);
     chase.setTarget(smoothTarget);

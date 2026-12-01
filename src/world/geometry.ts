@@ -1,6 +1,7 @@
 import { Color, ExtrudeGeometry, Float32BufferAttribute, Path, Shape } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import type { Building, Point } from "../geo/types";
+import type { Building, City, Point } from "../geo/types";
+import { buildingFoundation } from '../geo/terrain';
 
 export function shape(points: Point[], holes: Point[][] = []) {
   const s = new Shape();
@@ -16,13 +17,14 @@ export function shape(points: Point[], holes: Point[][] = []) {
 }
 
 /** Static 200 m batches retain courtyard holes and allow district-level culling. */
-export function buildingChunks(buildings: Building[]) {
+export function buildingChunks(buildings: Building[], city: Pick<City, 'terrain'> = {}) {
   const chunks = new Map<string, ExtrudeGeometry[]>();
   const walls = ["#d9c9ae", "#c5b49e", "#d4b494", "#c6bda9", "#e5d6be"].map(c => new Color(c));
   const roofs = ["#ad7158", "#96624f", "#bb8264", "#a97b65", "#b28b75"].map(c => new Color(c));
   for (const building of buildings) {
+    const { base, bottom } = buildingFoundation(city, building);
     const geometry = new ExtrudeGeometry(shape(building.points, building.holes), {
-      depth: building.height, bevelEnabled: false,
+      depth: building.height + base - bottom, bevelEnabled: false,
     });
     const palette = Math.abs(building.id) % walls.length;
     const colors = new Float32Array(geometry.getAttribute("position").count * 3);
@@ -32,6 +34,7 @@ export function buildingChunks(buildings: Building[]) {
     }
     geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
     geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, bottom, 0);
     geometry.computeBoundingBox();
     const box = geometry.boundingBox!;
     const key = `${Math.floor((box.min.x + box.max.x) / 400)},${Math.floor((box.min.z + box.max.z) / 400)}`;

@@ -1,4 +1,5 @@
 import type { City } from "./types";
+import { validTerrain } from './terrain';
 export function testWorld(): City {
   return {
     name: "Circuito di prova",
@@ -66,5 +67,14 @@ export async function loadCity(): Promise<City> {
   const city = (await response.json()) as City;
   if (!city.roads?.length || !city.buildings || !city.spawn || !city.bounds)
     throw new Error("Dati città non validi");
+  // Optional local relief: a missing/bad DEM must not replace real Casale with
+  // the test circuit. Flat fallback remains visibly identifiable in the HUD.
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}data/terrain.json`);
+    if (response.ok) {
+      const terrain: unknown = await response.json();
+      if (validTerrain(terrain, city)) city.terrain = terrain;
+    }
+  } catch { /* retain the existing flat city */ }
   return city;
 }

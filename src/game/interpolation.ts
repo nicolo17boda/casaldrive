@@ -1,6 +1,6 @@
 import type { VehicleState } from './physics';
 
-export interface Pose { x: number; z: number; yaw: number }
+export interface Pose { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
 export const FIXED_STEP = 1 / 120;
 /** Render between physics ticks instead of repeating the last discrete position. */
 export class MotionInterpolator {
@@ -15,7 +15,7 @@ export class MotionInterpolator {
   }
   advance(state: VehicleState, delta: number, paused: boolean, step: () => void) {
     // Reset/teleport is external to the physics loop: never interpolate across it.
-    if (state.x !== this.current.x || state.z !== this.current.z || state.yaw !== this.current.yaw) {
+    if (state.x !== this.current.x || state.y !== this.current.y || state.z !== this.current.z || state.yaw !== this.current.yaw || state.pitch !== this.current.pitch || state.roll !== this.current.roll) {
       Object.assign(this.previous, state);
       Object.assign(this.current, state);
       Object.assign(this.pose, state);
@@ -34,6 +34,9 @@ export class MotionInterpolator {
     this.pose.z = this.previous.z + (this.current.z - this.previous.z) * alpha;
     // Heading stays unwrapped in physics, so interpolation also works through 2π.
     this.pose.yaw = this.previous.yaw + (this.current.yaw - this.previous.yaw) * alpha;
+    this.pose.y = this.previous.y + (this.current.y - this.previous.y) * alpha;
+    this.pose.pitch = this.previous.pitch + (this.current.pitch - this.previous.pitch) * alpha;
+    this.pose.roll = this.previous.roll + (this.current.roll - this.previous.roll) * alpha;
     return this.pose;
   }
 }

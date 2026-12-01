@@ -43,7 +43,7 @@ export default function App() {
         return testWorld();
       })
       .then((city) => {
-        if (active) setWorld({ city, vehicle: createVehicle(city.spawn) });
+        if (active) setWorld({ city, vehicle: createVehicle(city.spawn, city) });
       });
     return () => {
       active = false;
@@ -59,7 +59,7 @@ export default function App() {
         if (key === "blur") setPaused(true);
         if (key === "KeyC") setCameraMode((v) => (v + 1) % 4);
         if (key === "KeyR" && world)
-          Object.assign(world.vehicle, createVehicle(world.city.spawn));
+          Object.assign(world.vehicle, createVehicle(world.city.spawn, world.city));
       }),
     [world],
   );

@@ -1,0 +1,17 @@
+{
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N45/N45E008.hgt.gz",
+  "accessed": "2026-12-01",
+  "sourceSha256": "ec8334a933bd243fca9864d7176e76fd424ad0b50ca96dad4296051f761ac4c3",
+  "format": "HGT signed big-endian int16, north-to-south; WGS84/EGM96 metres",
+  "sourceGridSize": 3601,
+  "sceneStepMetres": 50,
+  "datumMetres": 120.43,
+  "processing": "bilinear DEM resampling; 5x5 [1,4,6,4,1] filter at 50 m; 50 m scene grid; no vertical exaggeration",
+  "relativeRange": [
+    -21.324,
+    168.673
+  ],
+  "attribution": "Mapzen; Europe terrain produced using Copernicus data and information funded by the European Union - EU-DEM layers; SRTM/GMTED2010 courtesy of the U.S. Geological Survey.",
+  "licenseReference": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "limitations": "Coarse composite DEM, not road survey. Individual source provenance per pixel unknown. Does not resolve bridge decks, tunnels, curbs or exact river levels."
+}

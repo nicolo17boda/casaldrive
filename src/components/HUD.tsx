@@ -94,7 +94,7 @@ export default function HUD({
           {city.real ? "CASALE MONFERRATO" : "AMBIENTE DI PROVA"}
           <small>
             {city.real
-              ? "Piemonte, Italia · scala 1:1"
+              ? `Piemonte, Italia · scala 1:1 · ${city.terrain ? 'rilievo DEM' : 'terreno piatto'}`
               : "Geometria dimostrativa · non geografica"}
           </small>
         </div>
@@ -167,6 +167,7 @@ export default function HUD({
         </span>
       </footer>
       <div className="attribution">
+        {city.terrain && <a href="data/terrain-credits.txt" target="_blank" rel="noreferrer">Rilievo: Mapzen / Copernicus / USGS · </a>}
         {city.real ? (
           <a
             href="https://www.openstreetmap.org/copyright"

@@ -4,6 +4,7 @@ import type { Building, City } from "../geo/types";
 import { buildingBounds } from './spatialIndex';
 import { A45S } from './vehicleSpecs';
 import { EngineModel } from './engineModel';
+import { terrainPose } from '../geo/terrain';
 export const TOP_SPEED_KMH = A45S.topSpeedKmh;
 // First handling increment: planar, dry-road approximation, not a calibrated A45 model.
 export const HANDLING = {
@@ -17,6 +18,9 @@ export const steeringAngle = (steering: number, speed: number) =>
   steering * HANDLING.maxSteeringAngle / (1 + Math.abs(speed) * 0.035);
 
 export interface VehicleState {
+  y: number;
+  pitch: number;
+  roll: number;
   x: number;
   z: number;
   yaw: number;
@@ -45,8 +49,9 @@ export const emptyControls = (): Controls => ({
   right: false,
   handbrake: false,
 });
-export const createVehicle = (spawn: City["spawn"]): VehicleState => ({
+export const createVehicle = (spawn: City["spawn"], city: Pick<City, 'terrain'> = {}): VehicleState => ({
   ...spawn,
+  ...terrainPose(city, spawn.x, spawn.z, spawn.yaw),
   speed: 0,
   vx: 0,
   vz: 0,
@@ -99,6 +104,8 @@ export function stepVehicle(
   const steer = Number(c.left) - Number(c.right);
   s.steering += (steer - s.steering) * (1 - Math.exp(-9 * dt));
   const previousSpeed = s.speed;
+  const slope = terrainPose(city, s.x, s.z, s.yaw);
+  const gravity = -9.81 * Math.sin(slope.pitch);
   s.engine.update(s.speed, c, dt);
   const reversing = s.speed < -0.3 || (s.speed <= 0.3 && c.brake && !c.throttle);
   const braking = (c.brake && s.speed > 0.3) || (c.throttle && s.speed < -0.3) || (c.brake && c.throttle);
@@ -113,6 +120,11 @@ export function stepVehicle(
   let nextSpeed = s.speed + tireAcceleration * dt;
   nextSpeed = Math.sign(nextSpeed) * Math.max(0, Math.abs(nextSpeed) - resistance * dt);
   if ((braking || c.handbrake || drive === 0) && nextSpeed * previousSpeed < 0) nextSpeed = 0;
+  // Gravity is independent of engine/brake torque. The parking brake can hold
+  // on a grade; without it the car can roll backwards after an uphill stop.
+  const held = (braking || c.handbrake) && Math.abs(nextSpeed) < 0.1 && Math.abs(gravity) <= brakingAcceleration;
+  if (held) nextSpeed = 0;
+  else nextSpeed += gravity * dt;
   s.speed = Math.max(-A45S.reverseLimit, Math.min(TOP_SPEED_KMH / 3.6, nextSpeed));
   s.longitudinalAcceleration = (s.speed - previousSpeed) / dt;
   // Friction circle: braking/drive consume the same tire budget as cornering.
@@ -145,6 +157,7 @@ export function stepVehicle(
   s.x = moved.x;
   s.z = moved.z;
   s.yaw = moved.yaw;
+  Object.assign(s, terrainPose(city, s.x, s.z, s.yaw));
   s.collision = moved.collision;
   s.distance += moved.distance;
 }

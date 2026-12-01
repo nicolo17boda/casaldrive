@@ -1,0 +1,13 @@
+Terrain Tiles accessed 2026-12-01 from https://registry.opendata.aws/terrain-tiles/
+Mapzen / Tilezen, distributed through the AWS Open Data program.
+Europe terrain produced using Copernicus data and information funded by the
+European Union - EU-DEM layers. Global SRTM and GMTED2010 terrain data courtesy
+of the U.S. Geological Survey. Individual pixel source lineage not available.
+License and source attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Format: https://github.com/tilezen/joerd/blob/master/docs/formats.md
+
+Source tile: https://s3.amazonaws.com/elevation-tiles-prod/skadi/N45/N45E008.hgt.gz
+Adaptation: geographic resampling, 5x5 smoothing filter, 50 m local grid,
+relative vertical origin and triangle interpolation. No vertical exaggeration.
+Coarse terrain model, NOT surveyed road, bridge-deck or river-level elevations.
+Full processing parameters and source checksum: terrain-provenance.json

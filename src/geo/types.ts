@@ -1,5 +1,16 @@
 import type { WidthSource } from "./roadWidths";
 export type Point = [number, number]; // east, south in metres
+export interface Terrain {
+  origin: Point; // geographic origin, must match City.origin
+  x: number;
+  z: number;
+  step: number;
+  columns: number;
+  rows: number;
+  datum: number; // subtract this absolute elevation for local scene Y
+  heights: number[]; // row-major relative metres, north to south
+  source: string;
+}
 export interface Road {
   id: number;
   name: string;
@@ -25,6 +36,7 @@ export interface Area {
   kind: "green" | "square" | "water";
 }
 export interface City {
+  terrain?: Terrain;
   name: string;
   real: boolean;
   origin: [number, number];

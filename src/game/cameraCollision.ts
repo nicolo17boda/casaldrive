@@ -1,6 +1,7 @@
 import type { City } from '../geo/types';
 import { collides } from './physics';
 import { buildingIndex } from './spatialIndex';
+import { terrainHeight, buildingFoundation } from '../geo/terrain';
 
 export interface CameraPoint { x: number; y: number; z: number }
 // Larger than the camera near plane; conservative cylindrical clearance.
@@ -13,14 +14,18 @@ export function cameraTravelFraction(anchor: CameraPoint, desired: CameraPoint, 
     Math.min(anchor.x, desired.x) - radius, Math.min(anchor.z, desired.z) - radius,
     Math.max(anchor.x, desired.x) + radius, Math.max(anchor.z, desired.z) + radius,
   ]);
-  if (!candidates.length) return 1;
+  if (!candidates.length && !city.terrain) return 1;
   const dx = desired.x - anchor.x, dy = desired.y - anchor.y, dz = desired.z - anchor.z;
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / 0.2));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const y = anchor.y + dy * t;
-    if (candidates.some(building => y + radius >= 0 && y - radius <= building.height &&
-      collides(anchor.x + dx * t, anchor.z + dz * t, [building], radius))) {
+    const x = anchor.x + dx * t, z = anchor.z + dz * t;
+    if ((city.terrain && y - radius <= terrainHeight(city, x, z)) || candidates.some(building => {
+      const { base, bottom } = buildingFoundation(city, building);
+      return y + radius >= bottom && y - radius <= base + building.height &&
+        collides(x, z, [building], radius);
+    })) {
       // Keep one additional sample of clearance to cover contacts between samples.
       return Math.max(0, (i - 2) / steps);
     }
