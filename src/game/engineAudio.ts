@@ -1,9 +1,8 @@
 import { EngineModel } from './engineModel';
-import type { Controls } from './physics';
 
-/** Continuous combustion harmonics + filtered intake noise, generated locally. */
+/** Local CC0 engine texture + combustion harmonics, intake and turbo synthesis. */
 export class EngineAudio {
-  readonly model = new EngineModel();
+  private model = new EngineModel();
   private context: AudioContext | null = null;
   private master?: GainNode;
   private exhaust?: OscillatorNode;
@@ -18,6 +17,10 @@ export class EngineAudio {
   private shiftGain?: GainNode;
   private intakeFilter?: BiquadFilterNode;
   private revMatchGain?: GainNode;
+  private sample?: AudioBufferSourceNode;
+  private sampleGain?: GainNode;
+  private sampleReady = false;
+  private sampleRequest?: AbortController;
   private sources: AudioScheduledSourceNode[] = [];
   private active = false;
   private volume = 0.65;
@@ -138,7 +141,33 @@ export class EngineAudio {
     flutter.connect(flutterGain).connect(exhaust.detune);
     this.sources = [exhaust, mechanical, intake, flutter, turbo];
     for (const source of this.sources) source.start();
+    void this.loadSample(ctx, filter);
     this.setOutput(this.active, this.volume);
+  }
+
+  private async loadSample(ctx: AudioContext, destination: AudioNode) {
+    const request = new AbortController();
+    this.sampleRequest = request;
+    try {
+      const response = await fetch(`${import.meta.env?.BASE_URL ?? '/'}audio/engine-texture.wav`, { signal: request.signal });
+      if (!response.ok) throw new Error('Engine sample unavailable');
+      const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+      if (this.disposed || this.context !== ctx || request.signal.aborted) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.playbackRate.value = this.model.rpm / 1200;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(gain).connect(destination);
+      source.start();
+      this.sources.push(source);
+      this.sample = source;
+      this.sampleGain = gain;
+      this.sampleReady = true;
+    } catch {
+      // Offline/missing/undecodable samples retain the full procedural engine.
+    }
   }
 
   setOutput(active: boolean, volume: number) {
@@ -150,18 +179,21 @@ export class EngineAudio {
     }
   }
 
-  update(speed: number, controls: Controls, dt: number) {
+  update(model: EngineModel) {
+    this.model = model;
     if (!this.active) return;
-    const { rpm, load, shiftRemaining, boost, blowoff, shiftPulse, revMatch } = this.model.update(speed, controls, dt);
+    const { rpm, load, shiftRemaining, boost, blowoff, shiftPulse, revMatch } = model;
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running') return;
     const time = ctx.currentTime;
     const smooth = (param: AudioParam | undefined, value: number) =>
       param?.setTargetAtTime(value, time, 0.04);
+    smooth(this.sample?.playbackRate, rpm / 1200);
+    smooth(this.sampleGain?.gain, (0.25 + load * 0.5) * (shiftRemaining > 0 ? 0.35 + revMatch * 0.65 : 1));
     this.exhaust?.frequency.setTargetAtTime(rpm / 30, time, revMatch > 0 ? 0.008 : 0.04);
     this.revMatchGain?.gain.setTargetAtTime(revMatch * 0.5, time, 0.008);
     smooth(this.mechanical?.frequency, rpm / 60);
-    smooth(this.exhaustGain?.gain, (0.17 + load * 0.24 + boost * 0.045) * (shiftRemaining > 0 ? 0.25 + revMatch * 0.75 : 1));
+    smooth(this.exhaustGain?.gain, (this.sampleReady ? 0.5 : 1) * (0.17 + load * 0.24 + boost * 0.045) * (shiftRemaining > 0 ? 0.25 + revMatch * 0.75 : 1));
     smooth(this.mechanicalGain?.gain, 0.035 + rpm / 7200 * 0.045);
     smooth(this.intakeGain?.gain, 0.012 + load * 0.07 + boost * 0.045);
     smooth(this.filter?.frequency, 380 + rpm * 0.25 + load * 1500);
@@ -173,6 +205,11 @@ export class EngineAudio {
   }
 
   private release() {
+    this.sampleRequest?.abort();
+    this.sampleRequest = undefined;
+    this.sample = undefined;
+    this.sampleGain = undefined;
+    this.sampleReady = false;
     for (const source of this.sources) {
       try { source.stop(); } catch { /* source may not have started */ }
       source.disconnect();

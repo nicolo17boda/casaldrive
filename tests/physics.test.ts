@@ -10,6 +10,7 @@ import {
 } from "../src/game/physics";
 import { testWorld } from "../src/geo/loaders";
 import { project, ORIGIN } from "../src/geo/coordinates";
+import { EngineModel } from '../src/game/engineModel';
 const city = testWorld();
 function drive(input: Partial<ReturnType<typeof emptyControls>>, seconds = 1) {
   const s = createVehicle(city.spawn);
@@ -32,7 +33,7 @@ test("left steering turns toward negative X", () => {
 });
 test("braking stops faster than coasting", () => {
   const a = drive({ throttle: true }, 2),
-    b = { ...a };
+    b = { ...a, engine: Object.assign(new EngineModel(), a.engine) };
   for (let i = 0; i < 60; i++) {
     stepVehicle(a, emptyControls(), 1 / 120, city);
     stepVehicle(b, { ...emptyControls(), brake: true }, 1 / 120, city);
@@ -63,7 +64,7 @@ test("footprint collisions include edges and stop a moving vehicle", () => {
 });
 test("handbrake dissipates speed", () => {
   const a = drive({ throttle: true }, 2),
-    b = { ...a };
+    b = { ...a, engine: Object.assign(new EngineModel(), a.engine) };
   for (let i = 0; i < 60; i++) {
     stepVehicle(a, emptyControls(), 1 / 120, city);
     stepVehicle(b, { ...emptyControls(), handbrake: true }, 1 / 120, city);
@@ -109,7 +110,7 @@ test('turn reversal retains yaw inertia and eventually turns the opposite way', 
 test('tire forces dissipate lateral sliding within the grip limit; handbrake reduces grip', () => {
   const normal = moving(0);
   normal.vx = 20;
-  const handbrake = { ...normal };
+  const handbrake = { ...normal, engine: Object.assign(new EngineModel(), normal.engine) };
   stepVehicle(normal, emptyControls(), 1 / 120, openRoad);
   stepVehicle(handbrake, { ...emptyControls(), handbrake: true }, 1 / 120, openRoad);
   assert.ok(normal.vx < handbrake.vx && handbrake.vx < 20);

@@ -14,6 +14,7 @@ import { createMercedesA45 } from './mercedesA45';
 import { createCityWorld } from '../world/babylonWorld';
 import { MotionInterpolator, FIXED_STEP } from './interpolation';
 import { stepVehicle, steeringAngle, type VehicleState } from './physics';
+import { A45S } from './vehicleSpecs';
 import { controls } from './input';
 import { cameraTravelFraction } from './cameraCollision';
 import type { City } from '../geo/types';
@@ -147,7 +148,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     car.rotation.y = pose.yaw;
     for (const { pivot, tire, front } of wheels) {
       if (front) pivot.rotation.y = steeringAngle(vehicle.steering, vehicle.speed);
-      if (!paused && cameraMode !== 3) tire.rotation.x -= vehicle.speed * Math.min(delta, 0.1) / 0.35;
+      if (!paused && cameraMode !== 3) tire.rotation.x -= vehicle.speed * Math.min(delta, 0.1) / A45S.wheelRadius;
     }
     const braking = (controls.brake && vehicle.speed > 0.3)
       || (controls.throttle && vehicle.speed < -0.3) || controls.handbrake;

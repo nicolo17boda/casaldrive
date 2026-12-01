@@ -7,17 +7,25 @@ license in `LICENSE`.
 
 Development priorities and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
 
-## Realismo — primo incremento, 1 dicembre 2026
+## Realismo — fisica e trasmissione AMG, 1 dicembre 2026
 
 La [scaletta in sette fasi](ROADMAP.md) parte dalla fisica. Il pezzo 1A introduce
 sterzo progressivo, inerzia nella rotazione e correzione dello scivolamento
 laterale limitata dall'aderenza. L'angolo visibile delle ruote segue quello usato
-dalla simulazione. È ancora un modello planare semplificato: sospensioni,
-trasferimento di carico e aderenza condivisa fra frenata e curva sono da sviluppare.
-Motore e cambio non influenzano ancora la spinta alle ruote.
+dalla simulazione. L'incremento successivo collega un cambio a **otto marce**
+alla forza alle ruote, usando massa, pneumatici e massimi di coppia/potenza
+documentati. Frenata e curva condividono ora un budget di aderenza. Restano da
+sviluppare sospensioni, trasferimento di carico e ripartizione dinamica fra assi.
 
-Checkpoint: 61 test superati, TypeScript e build completati, benchmark CPU
-ripetibile. La nuova sensazione di guida deve ancora essere verificata nel browser.
+HUD e audio leggono giri e marcia dalla fisica. Un loop motore generico CC0,
+scaricato e adattato, si aggiunge alla sintesi: **non è una registrazione AMG**.
+Fonti, parametri stimati e limiti sono in [docs/vehicle-a45s.md](docs/vehicle-a45s.md).
+Il benchmark a 120 Hz misura 0–100 in 3,91 s, limite 270 km/h e frenata da 100
+a meno di 1,1 km/h in 36,53 m: risultati della simulazione, non prove reali.
+Eseguire `npm run benchmark:vehicle` per ripetere la misura.
+Verifiche: 69 test superati, TypeScript e build completati. Scena/menu caricati
+in Chrome; prova di guida e ascolto del mix non completati per un blocco
+dell'automazione del browser. Rimane l'avviso Vite preesistente sul bundle grande.
 
 ## Run on macOS
 
@@ -232,11 +240,12 @@ Attribution appears in the HUD when real data is loaded. See
   shared building bounds reject distant geometry. The circular helper is retained
   only for conservative spawn clearance checks.
 - `src/game/input.ts`: keyboard state and focus-loss handling.
-- `src/game/engineModel.ts` and `engineAudio.ts`: procedural inline-four engine
-  audio with seven simulated automatic gears, launch clutch slip, reverse,
+- `src/game/engineModel.ts`, `vehicleSpecs.ts` and `engineAudio.ts`: shared inline-four
+  powertrain with eight automatic gears, launch clutch slip, reverse,
   combustion harmonics and intake noise. The menu controls engine volume (zero
   mutes it). Audio starts after a keyboard/pointer gesture and fades out during
-  pause, city overview and focus loss. No external audio assets are required.
+  pause, city overview and focus loss. A bundled CC0 engine texture augments
+  synthesis; no network access is required during gameplay.
 - `src/geo/`: coordinate conversion, typed city model, loader and labeled test circuit.
 - `src/world/babylonWorld.ts`: Babylon meshes, materials and geometry buffer conversion.
 - `src/world/roadsGeometry.ts`: merged road surfaces and joins.
@@ -253,8 +262,9 @@ intersection polygon unions and lane markings remain future work.
 ## Scope and limitations
 
 This is a prototype, not the full city or a complete GTA simulation. No traffic,
-pedestrians, missions, gamepad or touch driving. Engine audio is synthesized, not
-a recording of a specific car; its transmission does not change driving physics.
+pedestrians, missions, gamepad or touch driving. Engine audio combines synthesis
+with a generic recording, not an authentic AMG sample. The eight-speed powertrain
+now drives physics; tire, clutch and aero calibration remain simplified.
 Collision uses an oriented rectangle including wheel clearance. Translation and
 rotation are subdivided into increments of at most 0.2 m of combined travel at
 the outer corner. Sliding is an arcade approximation, not a rigid-body solver.
@@ -320,14 +330,16 @@ diffusore, quattro scarichi e cerchi a dieci razze con pinze rosse. I dettagli
 rigidi sono raggruppati per materiale; sterzo e rotazione delle ruote restano
 indipendenti. Le proporzioni sono adattate all'ingombro delle collisioni arcade.
 
-L'audio sintetizza un quattro cilindri turbo con sette rapporti approssimati,
+L'audio segue il modello fisico di un quattro cilindri turbo con otto rapporti,
 regime massimo di 7.200 giri, risonanza dello scarico, aspirazione dipendente
 dal carico, salita progressiva della pressione turbo, sfiato in rilascio e
 un breve taglio con impulso sonoro in salita di marcia e rev match in scalata.
 La velocità massima è fissa a 270 km/h, senza cursore di regolazione.
-I sette rapporti sono una personalizzazione del gioco: la A45 S reale usa otto marce. Volume, pausa e attivazione
-tramite gesto utente restano disponibili. Non è un campionamento del motore
-reale e non modifica le prestazioni della fisica di guida.
+I rapporti effettivi sono adattati da una scheda Mercedes della CLA45 con cambio
+della stessa famiglia; non sono una certificazione della rapportatura A45 S.
+Volume, pausa e attivazione tramite gesto utente restano disponibili.
+Il loop CC0 scaricato è generico, elaborato localmente e miscelato alla sintesi;
+provenienza e limiti sono documentati in [docs/vehicle-a45s.md](docs/vehicle-a45s.md).
 
 Riferimento per architettura motore e cambio:
 [Mercedes-Benz, A 45 S e cambio DCT a otto rapporti](https://media.mercedes-benz.com/en/article/7a4be9a5-cfdf-4fe2-b9fe-027292194228).

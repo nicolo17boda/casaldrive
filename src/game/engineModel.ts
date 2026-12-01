@@ -1,13 +1,11 @@
 import type { Controls } from './physics';
+import { A45S, engineTorque, wheelRpm } from './vehicleSpecs';
 
-// Approximate audio gearing, not a homologated drivetrain simulation.
-const RATIOS = [4.0, 2.9, 2.15, 1.7, 1.35, 1.0, 0.72];
-export const REDLINE = 7200;
-const IDLE = 850;
-// Wheel circumference 1.98 m, final drive 4.1; speed is in metres/second.
-const wheelRpm = (speed: number) => Math.abs(speed) * 60 / 1.98 * 4.1;
+const RATIOS = A45S.ratios;
+export const REDLINE = A45S.redline;
+const IDLE = A45S.idle;
 
-/** Audio-only automatic transmission; leaves the arcade driving physics intact. */
+/** Shared powertrain: advanced only by fixed physics ticks, read by HUD and audio. */
 export class EngineModel {
   rpm = IDLE;
   gear = 0;
@@ -22,10 +20,13 @@ export class EngineModel {
   private wasAccelerating = false;
   private cooldown = 0;
   private reverse = false;
+  driveForce = 0;
+  engineBrakeForce = 0;
 
   update(speed: number, controls: Controls, delta: number) {
+    if (!Number.isFinite(delta) || delta <= 0) return this;
     const dt = Math.max(0, Math.min(delta, 0.1));
-    const reverse = speed < -0.3;
+    const reverse = speed < -0.3 || (speed <= 0.3 && controls.brake && !controls.throttle);
     const accelerating = reverse
       ? controls.brake && !controls.throttle
       : controls.throttle && !controls.brake;
@@ -45,7 +46,7 @@ export class EngineModel {
     const coupled = wheelRpm(speed) * RATIOS[this.gear];
     if (!reverse && Math.abs(speed) >= 0.5 && this.cooldown === 0) {
       const previous = this.gear;
-      if (!controls.brake && coupled > (accelerating ? 6600 : 3800) && this.gear < RATIOS.length - 1) this.gear++;
+      if (!controls.brake && coupled > (accelerating ? 6900 : 3200) && this.gear < RATIOS.length - 1) this.gear++;
       else if (this.gear > 0 && coupled < (controls.brake ? 4200 : accelerating ? 2400 : 1800)
         && wheelRpm(speed) * RATIOS[this.gear - 1] < REDLINE - 300) this.gear--;
       if (this.gear !== previous) {
@@ -67,9 +68,9 @@ export class EngineModel {
     const targetLoad = this.revMatch * 0.7 + (accelerating && !shifting ? 1 : 0);
     this.load += (targetLoad - this.load) * (1 - Math.exp(-dt * 12));
     // Clutch slip lets the engine rise off idle during launch, including reverse.
-    const launch = accelerating ? 1500 : IDLE;
+    const launch = accelerating ? (reverse ? 1500 : A45S.launchRpm) : IDLE;
     const target = Math.min(REDLINE, Math.max(launch,
-      wheelRpm(speed) * (reverse ? 3.2 : RATIOS[this.gear]),
+      wheelRpm(speed) * (reverse ? A45S.reverseRatio : RATIOS[this.gear]),
       // Hold the blip target through initial clutch disengagement even while
       // heavy braking rapidly reduces wheel RPM; then recouple to road speed.
       this.revMatch > 0 ? IDLE + (this.revMatchRpm - IDLE) * Math.min(1, this.revMatch * 2) : IDLE));
@@ -77,6 +78,13 @@ export class EngineModel {
     const targetBoost = accelerating && !shifting
       ? Math.max(0, Math.min(1, (this.rpm - 1600) / 2300)) : 0;
     this.boost += (targetBoost - this.boost) * (1 - Math.exp(-dt * (targetBoost > this.boost ? 3 : 11)));
+    const ratio = reverse ? A45S.reverseRatio : RATIOS[this.gear];
+    const limiter = wheelRpm(speed) * ratio >= REDLINE ? 0 : 1;
+    this.driveForce = accelerating ? engineTorque(this.rpm) * ratio * A45S.efficiency /
+      A45S.wheelRadius * (0.8 + this.boost * 0.2) * (shifting ? 0.25 : 1) * limiter : 0;
+    // Estimated pumping/friction torque; clutch opens near standstill.
+    this.engineBrakeForce = !accelerating && !shifting && Math.abs(speed) > 1
+      ? (18 + this.rpm * 0.004) * ratio * A45S.efficiency / A45S.wheelRadius : 0;
     return this;
   }
 }

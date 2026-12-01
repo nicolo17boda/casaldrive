@@ -2,12 +2,14 @@ import { inside, moveVehicle } from "./collision";
 export { inside } from "./collision";
 import type { Building, City } from "../geo/types";
 import { buildingBounds } from './spatialIndex';
-export const TOP_SPEED_KMH = 270;
+import { A45S } from './vehicleSpecs';
+import { EngineModel } from './engineModel';
+export const TOP_SPEED_KMH = A45S.topSpeedKmh;
 // First handling increment: planar, dry-road approximation, not a calibrated A45 model.
 export const HANDLING = {
-  wheelbase: 2.7,
+  wheelbase: A45S.wheelbase,
   maxSteeringAngle: 0.48,
-  lateralAcceleration: 9.81 * 0.95,
+  lateralAcceleration: 9.81 * A45S.grip,
   yawResponse: 6,
 };
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
@@ -23,6 +25,9 @@ export interface VehicleState {
   vz: number;
   steering: number;
   yawRate: number;
+  engine: EngineModel;
+  longitudinalAcceleration: number;
+  lateralAcceleration: number;
   distance: number;
   collision: boolean;
 }
@@ -47,6 +52,9 @@ export const createVehicle = (spawn: City["spawn"]): VehicleState => ({
   vz: 0,
   steering: 0,
   yawRate: 0,
+  engine: new EngineModel(),
+  longitudinalAcceleration: 0,
+  lateralAcceleration: 0,
   distance: 0,
   collision: false,
 });
@@ -91,14 +99,24 @@ export function stepVehicle(
   const steer = Number(c.left) - Number(c.right);
   s.steering += (steer - s.steering) * (1 - Math.exp(-9 * dt));
   const previousSpeed = s.speed;
-  let force = c.throttle ? (s.speed < -0.3 ? 19 : 8.5) : 0;
-  if (c.brake) force += s.speed > 0.3 ? -22 : -5;
-  s.speed += force * dt;
-  s.speed *= Math.exp(-(c.handbrake ? 2.4 : 0.10) * dt);
-  if (!c.throttle && !c.brake)
-    s.speed = Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - 0.65 * dt);
-  s.speed = Math.max(-8, Math.min(TOP_SPEED_KMH / 3.6, s.speed));
-  const lateralLimit = HANDLING.lateralAcceleration * (c.handbrake ? 0.4 : 1);
+  s.engine.update(s.speed, c, dt);
+  const reversing = s.speed < -0.3 || (s.speed <= 0.3 && c.brake && !c.throttle);
+  const braking = (c.brake && s.speed > 0.3) || (c.throttle && s.speed < -0.3) || (c.brake && c.throttle);
+  // S retains the existing brake-then-reverse control scheme; no reverse torque
+  // is applied in the tick which stops a forward-moving car.
+  const drive = braking || c.handbrake ? 0 : s.engine.driveForce * (reversing ? -1 : 1);
+  const brakingAcceleration = (braking ? A45S.brakeDeceleration : 0) + (c.handbrake ? 4 : 0);
+  const tireAcceleration = clamp(drive / A45S.mass - Math.sign(s.speed) *
+    (brakingAcceleration + s.engine.engineBrakeForce / A45S.mass), HANDLING.lateralAcceleration);
+  const resistance = 0.5 * 1.225 * A45S.dragArea * s.speed * s.speed / A45S.mass +
+    A45S.rollingResistance * 9.81;
+  let nextSpeed = s.speed + tireAcceleration * dt;
+  nextSpeed = Math.sign(nextSpeed) * Math.max(0, Math.abs(nextSpeed) - resistance * dt);
+  if ((braking || c.handbrake || drive === 0) && nextSpeed * previousSpeed < 0) nextSpeed = 0;
+  s.speed = Math.max(-A45S.reverseLimit, Math.min(TOP_SPEED_KMH / 3.6, nextSpeed));
+  s.longitudinalAcceleration = (s.speed - previousSpeed) / dt;
+  // Friction circle: braking/drive consume the same tire budget as cornering.
+  const lateralLimit = Math.sqrt(Math.max(0, HANDLING.lateralAcceleration ** 2 - tireAcceleration ** 2)) * (c.handbrake ? 0.4 : 1);
   const yawLimit = lateralLimit / Math.max(Math.abs(s.speed), 1);
   const targetYawRate = clamp(s.speed / HANDLING.wheelbase *
     Math.tan(steeringAngle(s.steering, s.speed)), yawLimit);
@@ -116,6 +134,7 @@ export function stepVehicle(
   const correction = clamp(-lateralSpeed * (1 - Math.exp(-(c.handbrake ? 2 : 12) * dt)), lateralLimit * dt);
   s.vx += cos * correction;
   s.vz -= sin * correction;
+  s.lateralAcceleration = correction / dt;
   const moved = moveVehicle(s, s.vx * dt, s.vz * dt, turn, city);
   if (moved.collision && dt > 0) {
     s.vx = (moved.x - s.x) / dt;

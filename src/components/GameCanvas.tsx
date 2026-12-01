@@ -3,7 +3,6 @@ import { Engine } from '@babylonjs/core/Engines/engine';
 import { createGameScene, type GameProps } from '../game/babylonScene';
 import { attachPlaceLabels } from '../world/placeLabels';
 import { EngineAudio } from '../game/engineAudio';
-import { controls } from '../game/input';
 import { DemandRenderLoop } from '../game/renderLoop';
 export type { GameProps } from '../game/babylonScene';
 
@@ -69,7 +68,7 @@ export default function GameCanvas(props: GameProps) {
           if (document.hidden) return false;
           try {
             game!.update(current, dt);
-            audio.update(current.vehicle.speed, controls, dt);
+            audio.update(current.vehicle.engine);
             const ready = game!.scene.isReady();
             game!.scene.render();
             return !current.paused || !ready;

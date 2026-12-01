@@ -1,0 +1,7 @@
+Engine texture: adapted from "racing car engine sound loops" by domasx2.
+https://opengameart.org/content/racing-car-engine-sound-loops
+Original download: https://opengameart.org/sites/default/files/loop_0.wav
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Downloaded 2026-12-01. DC removal, loop crossfade and level normalization.
+Generic car recording, NOT a recording of a Mercedes-AMG A45 S.
+Other combustion, intake and turbo layers are synthesized by CasalDrive.

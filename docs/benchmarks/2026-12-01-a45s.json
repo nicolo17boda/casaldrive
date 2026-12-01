@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-01",
+  "scenario": "A45S-dry-flat-v1",
+  "results": [
+    {
+      "hz": 60,
+      "zeroTo100": 3.9166666666666665,
+      "zeroTo200": 13.85,
+      "topSpeed": 270,
+      "gearsVisited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "cruiseGear": 8,
+      "braking100ToNearZeroMetres": 36.41269823791843,
+      "brakingSeconds": 2.633333333333329
+    },
+    {
+      "hz": 120,
+      "zeroTo100": 3.908333333333333,
+      "zeroTo200": 13.825,
+      "topSpeed": 270,
+      "gearsVisited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "cruiseGear": 8,
+      "braking100ToNearZeroMetres": 36.52814009455855,
+      "brakingSeconds": 2.6249999999999933
+    },
+    {
+      "hz": 240,
+      "zeroTo100": 3.9,
+      "zeroTo200": 13.808333333333334,
+      "topSpeed": 270,
+      "gearsVisited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "cruiseGear": 8,
+      "braking100ToNearZeroMetres": 36.58530987630235,
+      "brakingSeconds": 2.6208333333333584
+    }
+  ],
+  "limitations": "Simulation calibration, not real-car measurements. Full throttle launch from idle, no rollout; braking ends below 0.3 m/s. Flat dry road; estimated tire, clutch, torque-curve and aero parameters. No rendering/FPS measurement."
+}

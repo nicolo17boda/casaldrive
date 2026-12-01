@@ -2,6 +2,23 @@
 
 ## Piano di realismo in 7 fasi — 1 dicembre 2026
 
+**Aggiornamento su richiesta:** anticipata la fase 2 per implementare otto marce
+collegate alla spinta reale del modello, con dati Mercedes e calibrazione
+documentata in [docs/vehicle-a45s.md](docs/vehicle-a45s.md). Implementata anche
+la parte 1B sul budget condiviso di aderenza. Ripartizione fra assi,
+trasferimento di carico e sospensioni restano da fare. Campione motore CC0
+scaricato, elaborato e integrato come texture generica, non registrazione AMG.
+
+Checkpoint automatico: 69 test superati; benchmark CPU ripetibile e benchmark
+veicolo a 60/120/240 Hz. A 120 Hz: 0–100 in 3,908 s, 270 km/h, tutte le otto
+marce visitate tra accelerazione e rilascio, frenata fino a meno di 0,3 m/s
+in 36,53 m. Nessuna pretesa di validazione completa del veicolo reale.
+TypeScript e build completati, `dist/` aggiornata. Menu/scena iniziale caricati
+in Chrome; corretta la vecchia dicitura a sette marce. L'automazione nativa
+si è bloccata durante l'avvio della prova di guida: prova su strada, ascolto
+del mix e misura FPS non completati. Prossimo incremento: ripartizione delle
+forze fra assi e trasferimento di carico, mantenendo questo checkpoint verificabile.
+
 Questo piano guida i prossimi incrementi; i blocchi storici sotto restano come
 registro del lavoro precedente. Ogni pezzo segue il ciclo implementazione,
 test mirati, correzioni, suite completa e build. Fermarsi a un punto verificabile
@@ -13,15 +30,15 @@ Le prove automatiche non sostituiscono la valutazione della guida nel browser.
      della velocità angolare, limite alla richiesta di accelerazione laterale,
      conservazione della velocità laterale e correzione limitata dall'aderenza.
      Ruote visibili coerenti con l'angolo di sterzo della simulazione.
-   - **1B, da fare:** forze longitudinali e laterali con budget di aderenza
-     condiviso; distribuzione del carico fra asse anteriore e posteriore,
+   - **1B, parziale:** forze longitudinali e laterali con budget di aderenza
+     condiviso implementato; restano distribuzione del carico fra asse anteriore e posteriore,
      sottosterzo/sovrasterzo e comportamento del freno a mano basato sugli assi.
    - **1C, da fare:** sospensioni e risposta della carrozzeria (rollio e beccheggio),
      con interpolazione, pausa e reset coerenti. Integrazione con dislivelli in fase 3.
    - Verifica: curva lenta/veloce, slalom, frenata in curva, retromarcia,
      arresto, urti, determinismo e stabilità al variare del passo temporale.
      Accettazione della sensazione di guida con un percorso ripetibile nel browser.
-2. **Motore e cambio collegati alle ruote.** Curva di coppia, rapporti,
+2. **Motore e cambio collegati alle ruote — primo incremento implementato.** Curva di coppia, rapporti,
    cambiata, freno motore, resistenze e audio guidato dallo stesso stato fisico.
    Prima integrare la trasmissione, poi calibrare le prestazioni con fonti verificate.
    Verifica: accelerazione, scalate, rilascio, regime e velocità coerenti, nessuna

@@ -1,0 +1,12 @@
+{
+  "sourceSha256": "69d74b106509037ce547429e4c3f9ae906b0fffe88d0bb8b3b5a8b0cfc239048",
+  "outputSha256": "bced61ef1ca53c3e32e991919e0a0ad8899d7c784b9503b1113e057a2d48ee14",
+  "sampleRate": 44100,
+  "seconds": 0.839092970521542,
+  "peak": 0.5011872336272722,
+  "rms": 0.27767117963924665,
+  "wrapJump": 0.004256405701936252,
+  "processing": "DC removal; 25 ms wrap crossfade; -6 dBFS peak; mono PCM16",
+  "referenceRpm": 1200,
+  "referenceRpmNote": "Auditory design reference, not measured engine RPM; generic recording, not AMG."
+}

@@ -167,7 +167,7 @@ export default function App() {
                 </label>
                 <div>
                   Velocità massima <strong>{TOP_SPEED_KMH} km/h</strong>
-                  <p>Automatico a 7 marce · Rev match in scalata</p>
+                  <p>Automatico a 8 marce · Rev match in scalata</p>
                 </div>
               </div>
               <div className="menu-controls">

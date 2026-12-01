@@ -25,6 +25,8 @@ export default function HUD({
     distance: 0,
     collision: false,
     reverse: false,
+    gear: 1,
+    rpm: 850,
   });
   const canvas = useRef<HTMLCanvasElement>(null);
   const map = useRef<ReturnType<typeof buildMinimap> | null>(null);
@@ -40,8 +42,10 @@ export default function HUD({
         distance: Math.floor(vehicle.distance / 100) * 100,
         collision: vehicle.collision,
         reverse: vehicle.speed < -0.1,
+        gear: vehicle.engine.gear + 1,
+        rpm: Math.round(vehicle.engine.rpm / 50) * 50,
       };
-      setStats(previous => previous.place === nextStats.place && previous.speed === nextStats.speed && previous.distance === nextStats.distance && previous.collision === nextStats.collision && previous.reverse === nextStats.reverse ? previous : nextStats);
+      setStats(previous => previous.place === nextStats.place && previous.speed === nextStats.speed && previous.distance === nextStats.distance && previous.collision === nextStats.collision && previous.reverse === nextStats.reverse && previous.gear === nextStats.gear && previous.rpm === nextStats.rpm ? previous : nextStats);
       const ctx = canvas.current?.getContext("2d");
       if (!ctx) return;
       const size = 220,
@@ -133,7 +137,7 @@ export default function HUD({
           ◉ {cameras[cameraMode]} <kbd>C</kbd>
         </div>
         <div className="speed">
-          <span className="gear">{stats.reverse ? "R" : "D"}</span>
+          <span className="gear">{stats.reverse ? "R" : stats.gear}</span>
           <strong>{String(stats.speed).padStart(3, "0")}</strong>
           <span>km/h</span>
         </div>
@@ -141,6 +145,7 @@ export default function HUD({
           <i style={{ width: `${Math.min(100, stats.speed)}%` }} />
         </div>
         <div className="vehicle-status">
+          <span>{stats.rpm.toLocaleString('it-IT')} giri/min</span>
           <span className={stats.collision ? "warn" : ""}>
             ●{" "}
             {stats.collision

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EngineModel } from '../src/game/engineModel';
 import { emptyControls } from '../src/game/physics';
+import { A45S } from '../src/game/vehicleSpecs';
 
 test('idle is stable; throttle increases launch revs and load', () => {
   const engine = new EngineModel();
@@ -11,7 +12,7 @@ test('idle is stable; throttle increases launch revs and load', () => {
   assert.equal(engine.load, 0);
   controls.throttle = true;
   for (let i = 0; i < 120; i++) engine.update(0, controls, 1 / 60);
-  assert.ok(engine.rpm > 1490 && engine.rpm <= 1500);
+  assert.ok(engine.rpm > A45S.launchRpm - 10 && engine.rpm <= A45S.launchRpm);
   assert.ok(engine.load > 0.99);
 });
 
@@ -76,7 +77,7 @@ test('turbo spools under load and vents once on throttle release', () => {
   assert.ok(engine.blowoff < 0.01);
 });
 
-test('seven gears shift up, then rev-match safe downshifts under braking', () => {
+test('eight gears including cruising overdrives, then safe rev-matched braking downshifts', () => {
   const engine = new EngineModel();
   const throttle = { ...emptyControls(), throttle: true };
   const visited = new Set<number>();
@@ -84,8 +85,13 @@ test('seven gears shift up, then rev-match safe downshifts under braking', () =>
     engine.update(i / 3600 * 75, throttle, 1 / 60);
     visited.add(engine.gear);
   }
-  assert.equal(engine.gear, 6);
-  assert.equal(visited.size, 7);
+  // Tall cruising gears are selected on lift, not forced at full throttle.
+  for (let i = 0; i < 300; i++) {
+    engine.update(75, emptyControls(), 1 / 60);
+    visited.add(engine.gear);
+  }
+  assert.equal(engine.gear, 7);
+  assert.equal(visited.size, 8);
   let downshifts = 0, blips = 0;
   for (let i = 0; i < 1800; i++) {
     const previousGear = engine.gear, previousRpm = engine.rpm;
@@ -97,8 +103,8 @@ test('seven gears shift up, then rev-match safe downshifts under braking', () =>
     if (engine.revMatch > 0.5) blips++;
     assert.ok(engine.rpm <= 7200);
   }
-  assert.equal(downshifts, 6);
-  assert.ok(blips > 6);
+  assert.equal(downshifts, 7);
+  assert.ok(blips > 7);
   assert.equal(engine.gear, 0);
   assert.equal(engine.revMatch, 0);
 });
