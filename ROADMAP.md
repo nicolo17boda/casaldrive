@@ -1,5 +1,74 @@
 # Missione e blocchi di sviluppo
 
+## Piano di realismo in 7 fasi — 1 dicembre 2026
+
+Questo piano guida i prossimi incrementi; i blocchi storici sotto restano come
+registro del lavoro precedente. Ogni pezzo segue il ciclo implementazione,
+test mirati, correzioni, suite completa e build. Fermarsi a un punto verificabile
+lasciando margine per i bug; non avviare la fase successiva con verifiche fallite.
+Le prove automatiche non sostituiscono la valutazione della guida nel browser.
+
+1. **Fisica e aderenza dell'auto.**
+   - **1A, implementato:** sterzo progressivo con la velocità, risposta graduale
+     della velocità angolare, limite alla richiesta di accelerazione laterale,
+     conservazione della velocità laterale e correzione limitata dall'aderenza.
+     Ruote visibili coerenti con l'angolo di sterzo della simulazione.
+   - **1B, da fare:** forze longitudinali e laterali con budget di aderenza
+     condiviso; distribuzione del carico fra asse anteriore e posteriore,
+     sottosterzo/sovrasterzo e comportamento del freno a mano basato sugli assi.
+   - **1C, da fare:** sospensioni e risposta della carrozzeria (rollio e beccheggio),
+     con interpolazione, pausa e reset coerenti. Integrazione con dislivelli in fase 3.
+   - Verifica: curva lenta/veloce, slalom, frenata in curva, retromarcia,
+     arresto, urti, determinismo e stabilità al variare del passo temporale.
+     Accettazione della sensazione di guida con un percorso ripetibile nel browser.
+2. **Motore e cambio collegati alle ruote.** Curva di coppia, rapporti,
+   cambiata, freno motore, resistenze e audio guidato dallo stesso stato fisico.
+   Prima integrare la trasmissione, poi calibrare le prestazioni con fonti verificate.
+   Verifica: accelerazione, scalate, rilascio, regime e velocità coerenti, nessuna
+   spinta artificiale durante la cambiata, retromarcia e partenza stabili.
+3. **Strade e dislivelli.** Prima incroci, segnaletica e marciapiedi con collisioni;
+   poi quote documentate, rampe e ponti con piano di contatto delle ruote.
+   Verifica: attraversare raccordi senza salti, compenetrazioni o cadute e misurare
+   i tempi di frame sullo stesso percorso prima e dopo.
+4. **Traffico e pedoni.** Prima auto parcheggiate e rete di corsie; poi veicoli
+   con precedenze/semafori e infine pedoni con attraversamenti.
+   Verifica: percorsi raggiungibili, assenza di blocchi permanenti, arresti agli
+   incroci e costo CPU con popolazione crescente.
+5. **Edifici e identità di Casale.** Un percorso pilota con facciate, tetti,
+   alberi, arredo urbano e punti di riferimento; poi estensione con livelli di
+   dettaglio e caricamento per zone se necessario.
+   Verifica: confronto con riferimenti autorizzati, scala, collisioni, memoria
+   e tempi di frame. Registrare provenienza e licenze degli asset.
+6. **Urti e paesaggio sonoro.** Prima risposta fisica agli impatti, poi eventuali
+   danni; audio di gomme, fondo, vento, urti e ambiente con livelli coerenti.
+   Verifica: impatti frontali/obliqui, nessuna creazione di energia, eventi audio
+   senza duplicazioni e silenziamento durante pausa/cambio visuale.
+7. **Visuale e comandi.** Input analogico, camera sensibile al movimento;
+   abitacolo e specchietti in incrementi separati con budget grafico dedicato.
+   Verifica: tastiera e gamepad, perdita del focus, reset, comfort della camera
+   e costo delle viste aggiuntive.
+
+### Checkpoint 1A
+
+Modello planare semplificato su asfalto asciutto con limite laterale di 0,95 g,
+passo di 2,7 m e risposta smorzata alla sterzata: sono parametri di progetto,
+non dati di calibrazione della Mercedes. Il limite longitudinale, la frenata
+e il cambio restano quelli del prototipo; non esiste ancora un budget di
+aderenza condiviso fra frenata e curva. Il freno a mano riduce globalmente
+l'aderenza laterale: la distinzione fra assi appartiene al pezzo 1B.
+
+Sei nuovi test coprono limite laterale e raggio in velocità, inerzia nello
+slalom, dissipazione laterale/freno a mano, arresto e sterzo in retromarcia,
+convergenza a 60/120/240 Hz e passi temporali non validi. Verifica visiva della
+nuova guida ancora da eseguire. Prossimo pezzo: 1B, dopo il checkpoint 1A.
+
+Verifica del checkpoint: 61/61 test superati, controllo TypeScript e build Vite
+completati, replay CPU di 60 secondi ripetuto cinque volte senza divergenze
+nei risultati confrontati dal benchmark. `dist/` aggiornata per Go Live.
+Resta l'avviso preesistente sul bundle oltre 500 kB; nessuna misura FPS eseguita.
+Prova manuale prevista: curva a bassa e alta velocità, slalom, frenata,
+freno a mano, retromarcia, contatto con un muro, pausa e reset.
+
 ## Missione di riferimento
 
 Direzione ricavata dal README e dal prototipo esistente: permettere di esplorare

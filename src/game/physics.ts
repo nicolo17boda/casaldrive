@@ -3,6 +3,16 @@ export { inside } from "./collision";
 import type { Building, City } from "../geo/types";
 import { buildingBounds } from './spatialIndex';
 export const TOP_SPEED_KMH = 270;
+// First handling increment: planar, dry-road approximation, not a calibrated A45 model.
+export const HANDLING = {
+  wheelbase: 2.7,
+  maxSteeringAngle: 0.48,
+  lateralAcceleration: 9.81 * 0.95,
+  yawResponse: 6,
+};
+const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+export const steeringAngle = (steering: number, speed: number) =>
+  steering * HANDLING.maxSteeringAngle / (1 + Math.abs(speed) * 0.035);
 
 export interface VehicleState {
   x: number;
@@ -12,6 +22,7 @@ export interface VehicleState {
   vx: number;
   vz: number;
   steering: number;
+  yawRate: number;
   distance: number;
   collision: boolean;
 }
@@ -35,6 +46,7 @@ export const createVehicle = (spawn: City["spawn"]): VehicleState => ({
   vx: 0,
   vz: 0,
   steering: 0,
+  yawRate: 0,
   distance: 0,
   collision: false,
 });
@@ -75,8 +87,10 @@ export function stepVehicle(
   dt: number,
   city: City,
 ) {
+  if (!Number.isFinite(dt) || dt <= 0) return;
   const steer = Number(c.left) - Number(c.right);
   s.steering += (steer - s.steering) * (1 - Math.exp(-9 * dt));
+  const previousSpeed = s.speed;
   let force = c.throttle ? (s.speed < -0.3 ? 19 : 8.5) : 0;
   if (c.brake) force += s.speed > 0.3 ? -22 : -5;
   s.speed += force * dt;
@@ -84,22 +98,31 @@ export function stepVehicle(
   if (!c.throttle && !c.brake)
     s.speed = Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - 0.65 * dt);
   s.speed = Math.max(-8, Math.min(TOP_SPEED_KMH / 3.6, s.speed));
-  const turn =
-    s.steering *
-    (s.speed / 2.7) *
-    (0.48 / (1 + Math.abs(s.speed) * 0.09)) *
-    dt *
-    (c.handbrake ? 1.5 : 1);
+  const lateralLimit = HANDLING.lateralAcceleration * (c.handbrake ? 0.4 : 1);
+  const yawLimit = lateralLimit / Math.max(Math.abs(s.speed), 1);
+  const targetYawRate = clamp(s.speed / HANDLING.wheelbase *
+    Math.tan(steeringAngle(s.steering, s.speed)), yawLimit);
+  s.yawRate += (targetYawRate - s.yawRate) * (1 - Math.exp(-HANDLING.yawResponse * dt));
+  s.yawRate = clamp(s.yawRate, yawLimit);
+  // Avoid rotating on the spot after stopping. Reverse naturally reverses yaw.
+  if (Math.abs(s.speed) < 0.05) s.yawRate = 0;
+  const turn = s.yawRate * dt;
   const desiredYaw = s.yaw + turn;
-  const grip = 1 - Math.exp(-(c.handbrake ? 2 : 12) * dt);
-  s.vx += (-Math.sin(desiredYaw) * s.speed - s.vx) * grip;
-  s.vz += (-Math.cos(desiredYaw) * s.speed - s.vz) * grip;
+  // Apply longitudinal acceleration along the current chassis, retaining momentum.
+  s.vx -= Math.sin(s.yaw) * (s.speed - previousSpeed);
+  s.vz -= Math.cos(s.yaw) * (s.speed - previousSpeed);
+  const sin = Math.sin(desiredYaw), cos = Math.cos(desiredYaw);
+  const lateralSpeed = s.vx * cos - s.vz * sin;
+  const correction = clamp(-lateralSpeed * (1 - Math.exp(-(c.handbrake ? 2 : 12) * dt)), lateralLimit * dt);
+  s.vx += cos * correction;
+  s.vz -= sin * correction;
   const moved = moveVehicle(s, s.vx * dt, s.vz * dt, turn, city);
   if (moved.collision && dt > 0) {
     s.vx = (moved.x - s.x) / dt;
     s.vz = (moved.z - s.z) / dt;
-    s.speed = -Math.sin(moved.yaw) * s.vx - Math.cos(moved.yaw) * s.vz;
+    s.yawRate = (moved.yaw - s.yaw) / dt;
   }
+  s.speed = -Math.sin(moved.yaw) * s.vx - Math.cos(moved.yaw) * s.vz;
   s.x = moved.x;
   s.z = moved.z;
   s.yaw = moved.yaw;

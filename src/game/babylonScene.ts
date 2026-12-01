@@ -13,7 +13,7 @@ import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { createMercedesA45 } from './mercedesA45';
 import { createCityWorld } from '../world/babylonWorld';
 import { MotionInterpolator, FIXED_STEP } from './interpolation';
-import { stepVehicle, type VehicleState } from './physics';
+import { stepVehicle, steeringAngle, type VehicleState } from './physics';
 import { controls } from './input';
 import { cameraTravelFraction } from './cameraCollision';
 import type { City } from '../geo/types';
@@ -146,7 +146,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     car.position.set(pose.x, 0, pose.z);
     car.rotation.y = pose.yaw;
     for (const { pivot, tire, front } of wheels) {
-      if (front) pivot.rotation.y = vehicle.steering * 0.48;
+      if (front) pivot.rotation.y = steeringAngle(vehicle.steering, vehicle.speed);
       if (!paused && cameraMode !== 3) tire.rotation.x -= vehicle.speed * Math.min(delta, 0.1) / 0.35;
     }
     const braking = (controls.brake && vehicle.speed > 0.3)

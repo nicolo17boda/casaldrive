@@ -7,6 +7,18 @@ license in `LICENSE`.
 
 Development priorities and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
 
+## Realismo — primo incremento, 1 dicembre 2026
+
+La [scaletta in sette fasi](ROADMAP.md) parte dalla fisica. Il pezzo 1A introduce
+sterzo progressivo, inerzia nella rotazione e correzione dello scivolamento
+laterale limitata dall'aderenza. L'angolo visibile delle ruote segue quello usato
+dalla simulazione. È ancora un modello planare semplificato: sospensioni,
+trasferimento di carico e aderenza condivisa fra frenata e curva sono da sviluppare.
+Motore e cambio non influenzano ancora la spinta alle ruote.
+
+Checkpoint: 61 test superati, TypeScript e build completati, benchmark CPU
+ripetibile. La nuova sensazione di guida deve ancora essere verificata nel browser.
+
 ## Run on macOS
 
 Install Node.js 22 LTS (or a newer supported LTS) and npm, then:
