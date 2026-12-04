@@ -1,4 +1,4 @@
-export type WidthSource = 'width' | 'width:carriageway' | 'lanes' | 'estimated';
+export type WidthSource = 'width' | 'width:carriageway' | 'width:lanes' | 'lanes' | 'estimated';
 
 /** Parse complete positive measurements, never treating feet as metres. */
 export function metres(value?: string): number | undefined {
@@ -14,8 +14,13 @@ export function roadWidth(tags: Record<string, string>): { width: number; widthS
     const width = metres(tags[key]);
     if (width !== undefined) return { width, widthSource: key };
   }
+  // Only complete lane measurements are summed; blank lanes are unknown.
+  const laneWidths = tags['width:lanes']?.split('|').map(value => metres(value));
+  if (laneWidths?.length && laneWidths.every((value): value is number => value !== undefined)) {
+    return { width: laneWidths.reduce((sum, value) => sum + value, 0), widthSource: 'width:lanes' };
+  }
   const highway = tags.highway;
-  const major = ['primary', 'secondary', 'trunk', 'primary_link', 'secondary_link', 'trunk_link'].includes(highway);
+  const major = ['motorway', 'motorway_link', 'primary', 'secondary', 'trunk', 'primary_link', 'secondary_link', 'trunk_link'].includes(highway);
   const laneWidth = major ? 3.25 : 2.75;
   const lanes = /^\d+$/.test(tags.lanes ?? '') ? Number(tags.lanes) : 0;
   if (lanes > 0 && lanes <= 8) return { width: lanes * laneWidth + 0.5, widthSource: 'lanes' };

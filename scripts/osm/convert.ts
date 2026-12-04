@@ -1,3 +1,4 @@
+import { buildingDimensions } from "../../src/geo/buildingDimensions";
 import { roadWidth } from "../../src/geo/roadWidths";
 import { project, ORIGIN } from "../../src/geo/coordinates";
 import type { City, Point } from "../../src/geo/types";
@@ -58,10 +59,7 @@ export function convert(
         points,
         holes: e.holes?.map(ring => ring.map(p => project(p.lon, p.lat))),
         name: t.name,
-        height: Math.min(
-          80,
-          numberTag(t.height, numberTag(t["building:levels"], 3) * 3.1),
-        ),
+        ...buildingDimensions(t),
       });
     } else if (
       t.highway &&

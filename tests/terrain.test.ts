@@ -68,7 +68,7 @@ test('uphill coasting slows more than downhill; a parked vehicle rolls unless ha
     stepVehicle(parked,{...emptyControls(),handbrake:true},1/120,city);
     stepVehicle(free,emptyControls(),1/120,city);
   }
-  assert.equal(parked.z,0); assert.equal(parked.speed,0);
+  assert.equal(parked.z,0); assert.ok(parked.speed === 0); // Signed zero is also stationary.
   assert.ok(free.speed<0 && free.z>0);
 });
 
@@ -111,4 +111,12 @@ test('bundled relief is finite, covers the city, and rejects mismatched/malforme
   city.terrain=terrain;
   for(const road of city.roads) for(const [x,z] of road.points) assert.ok(Number.isFinite(terrainHeight(city,x,z)));
   assert.ok(Math.abs(terrainHeight(city,city.spawn.x,city.spawn.z))<2);
+});
+
+test('foundations detect a DEM peak inside a footprint and along long edges', () => {
+  const city=slope(0,0); city.terrain!.heights[4]=20;
+  const building={id:99,height:10,points:[[-80,-80],[80,-80],[80,80],[-80,80]] as [number,number][]};
+  assert.equal(buildingFoundation(city,building).base,20);
+  const edge={id:100,height:10,points:[[-80,0],[80,0],[80,80],[-80,80]] as [number,number][]};
+  assert.equal(buildingFoundation(city,edge).base,20);
 });

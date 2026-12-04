@@ -22,6 +22,8 @@ export interface Road {
   bridge?: boolean;
 }
 export interface Building {
+  heightSource?: import("./buildingDimensions").HeightSource;
+  buildingType?: string;
   name?: string;
   holes?: Point[][];
   id: number;

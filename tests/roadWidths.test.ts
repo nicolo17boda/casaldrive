@@ -34,3 +34,9 @@ test('bundled widths match source tags and measured Via Duomo stays four metres'
   }
   assert.ok(city.roads.some(r=>r.name==='Via Duomo' && r.width===4 && r.widthSource==='width'));
 });
+
+test('complete measured lane widths take precedence over lane count estimates', () => {
+  assert.deepEqual(roadWidth({'width:lanes':'3|3.5',lanes:'2'}),{width:6.5,widthSource:'width:lanes'});
+  assert.equal(roadWidth({'width:lanes':'3|',lanes:'2'}).widthSource,'lanes');
+  assert.equal(roadWidth({'width:lanes':'3|3',width:'8'}).width,8);
+});

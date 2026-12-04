@@ -1,0 +1,319 @@
+{
+  "note": "Diagnostics of the bundled model, not ground measurements. Grades sampled every <=5 m from the coarse DEM.",
+  "roads": 1214,
+  "buildings": 1679,
+  "widthSources": {
+    "estimated": 1120,
+    "lanes": 91,
+    "width": 3
+  },
+  "heightSources": {
+    "building:levels": 52,
+    "estimated": 1541,
+    "estimated:type": 84,
+    "height": 2
+  },
+  "terrain": {
+    "step": 50,
+    "datum": 120.43,
+    "source": "Mapzen / AWS Terrain Tiles, Skadi N45E008"
+  },
+  "steepestRoads": [
+    {
+      "id": 72368464,
+      "name": "Via Fratelli Sosso",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 13.7
+    },
+    {
+      "id": 97073645,
+      "name": "service",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 13.7
+    },
+    {
+      "id": 1022641688,
+      "name": "path",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 13.7
+    },
+    {
+      "id": 291602270,
+      "name": "Salita Sant'Anna",
+      "width": 6,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 13.6
+    },
+    {
+      "id": 72368460,
+      "name": "Via Giovanni Pascoli",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 12.4
+    },
+    {
+      "id": 72368472,
+      "name": "Via Giacomo Leopardi",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 11.5
+    },
+    {
+      "id": 468787612,
+      "name": "steps",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 9.3
+    },
+    {
+      "id": 1363831794,
+      "name": "footway",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 9.3
+    },
+    {
+      "id": 302032066,
+      "name": "primary",
+      "width": 3.75,
+      "source": "lanes",
+      "bridge": false,
+      "maxGradePercent": 9.2
+    },
+    {
+      "id": 81356644,
+      "name": "Via Sordi",
+      "width": 3.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.6
+    },
+    {
+      "id": 182673706,
+      "name": "footway",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.4
+    },
+    {
+      "id": 1016169619,
+      "name": "footway",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.4
+    },
+    {
+      "id": 1139700925,
+      "name": "footway",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.4
+    },
+    {
+      "id": 1022641691,
+      "name": "path",
+      "width": 1.8,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.3
+    },
+    {
+      "id": 84147025,
+      "name": "pedestrian",
+      "width": 5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.2
+    },
+    {
+      "id": 182685094,
+      "name": "Via Giulio Monteverde",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 8.2
+    },
+    {
+      "id": 1363831791,
+      "name": "Lungo Po",
+      "width": 5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 7.6
+    },
+    {
+      "id": 1363831798,
+      "name": "Lungo Po",
+      "width": 5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 7.6
+    },
+    {
+      "id": 34135273,
+      "name": "primary",
+      "width": 7,
+      "source": "lanes",
+      "bridge": true,
+      "maxGradePercent": 7.6
+    },
+    {
+      "id": 135770744,
+      "name": "cycleway",
+      "width": 2.5,
+      "source": "estimated",
+      "bridge": true,
+      "maxGradePercent": 7.6
+    }
+  ],
+  "foundationsToReview": [
+    {
+      "id": 81246670,
+      "relief": 5.41
+    },
+    {
+      "id": 180685778,
+      "relief": 4.09
+    },
+    {
+      "id": 302741292,
+      "relief": 4
+    },
+    {
+      "id": 302739601,
+      "relief": 3.8
+    },
+    {
+      "id": 164047299,
+      "relief": 3.78
+    },
+    {
+      "id": 81514542,
+      "relief": 3.55
+    },
+    {
+      "id": 50414803,
+      "name": "Polo Fieristico Cittadella",
+      "relief": 3.51
+    },
+    {
+      "id": 301269355,
+      "relief": 3.29
+    },
+    {
+      "id": 302741290,
+      "relief": 3.25
+    },
+    {
+      "id": 474854215,
+      "relief": 3.13
+    },
+    {
+      "id": 308039058,
+      "relief": 3.07
+    },
+    {
+      "id": -402497500,
+      "relief": 2.96
+    },
+    {
+      "id": 291730666,
+      "relief": 2.92
+    },
+    {
+      "id": 302741288,
+      "relief": 2.84
+    },
+    {
+      "id": 180685785,
+      "relief": 2.74
+    },
+    {
+      "id": 180685784,
+      "relief": 2.63
+    },
+    {
+      "id": 302586237,
+      "relief": 2.57
+    },
+    {
+      "id": 307876821,
+      "relief": 2.54
+    },
+    {
+      "id": 302743188,
+      "relief": 2.49
+    },
+    {
+      "id": -93481900,
+      "relief": 2.47
+    },
+    {
+      "id": 180685777,
+      "relief": 2.43
+    },
+    {
+      "id": 302587179,
+      "relief": 2.42
+    },
+    {
+      "id": 303764347,
+      "relief": 2.42
+    },
+    {
+      "id": 474854212,
+      "relief": 2.39
+    },
+    {
+      "id": 302741291,
+      "relief": 2.35
+    },
+    {
+      "id": 302743186,
+      "relief": 2.3
+    },
+    {
+      "id": 294795259,
+      "relief": 2.24
+    },
+    {
+      "id": 302587175,
+      "relief": 2.22
+    },
+    {
+      "id": 307999073,
+      "relief": 2.15
+    },
+    {
+      "id": 294795258,
+      "relief": 2.12
+    },
+    {
+      "id": 302741293,
+      "relief": 2.09
+    },
+    {
+      "id": -120750700,
+      "name": "Casa di Riposo",
+      "relief": 2.06
+    },
+    {
+      "id": 307999077,
+      "relief": 2.03
+    }
+  ]
+}

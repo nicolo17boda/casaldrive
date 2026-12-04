@@ -1,4 +1,4 @@
-import type { Building, City, Terrain } from './types';
+import type { Building, City, Terrain, Point } from './types';
 
 export function validTerrain(value: unknown, city: City): value is Terrain {
   if (!value || typeof value !== 'object') return false;
@@ -30,6 +30,49 @@ export function terrainHeight(city: Pick<City, 'terrain'>, x: number, z: number)
     : d + (c - d) * (1 - u) + (b - d) * (1 - v);
 }
 
+/** Extrema of a piecewise planar DEM occur at grid vertices or footprint/triangle
+ * intersections. Sampling only footprint corners misses ridges under long walls. */
+export function footprintHeights(city: Pick<City, 'terrain'>, building: Building): number[] {
+  const t = city.terrain;
+  if (!t) return [0];
+  const values: number[] = [];
+  const rings = [building.points, ...(building.holes ?? [])];
+  for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const cuts = new Set([0, 1]);
+    // Cell verticals, horizontals and diagonals x + z = constant.
+    for (const [start, end, origin] of [
+      [a[0], b[0], t.x], [a[1], b[1], t.z], [a[0]+a[1], b[0]+b[1], t.x+t.z],
+    ]) {
+      if (start === end) continue;
+      for (let k = Math.ceil((Math.min(start,end)-origin)/t.step);
+        k <= Math.floor((Math.max(start,end)-origin)/t.step); k++) {
+        cuts.add((origin+k*t.step-start)/(end-start));
+      }
+    }
+    for (const u of cuts) values.push(terrainHeight(city,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u));
+  }
+  const inside = (x: number, z: number, ring: Point[]) => {
+    let hit = false;
+    for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+      const a=ring[i], b=ring[j];
+      if ((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) hit=!hit;
+    }
+    return hit;
+  };
+  const xs=building.points.map(p=>p[0]), zs=building.points.map(p=>p[1]);
+  const x0=Math.max(0,Math.ceil((Math.min(...xs)-t.x)/t.step));
+  const x1=Math.min(t.columns-1,Math.floor((Math.max(...xs)-t.x)/t.step));
+  const z0=Math.max(0,Math.ceil((Math.min(...zs)-t.z)/t.step));
+  const z1=Math.min(t.rows-1,Math.floor((Math.max(...zs)-t.z)/t.step));
+  for(let row=z0;row<=z1;row++) for(let col=x0;col<=x1;col++) {
+    const x=t.x+col*t.step,z=t.z+row*t.step;
+    if(inside(x,z,building.points) && !(building.holes??[]).some(ring=>inside(x,z,ring)))
+      values.push(t.heights[row*t.columns+col]);
+  }
+  return values;
+}
+
 const foundations = new WeakMap<Terrain, WeakMap<Building, { base: number; bottom: number }>>();
 export function buildingFoundation(city: Pick<City, 'terrain'>, building: Building) {
   if (!city.terrain) return { base: 0, bottom: 0 };
@@ -37,7 +80,7 @@ export function buildingFoundation(city: Pick<City, 'terrain'>, building: Buildi
   if (!cache) { cache = new WeakMap(); foundations.set(city.terrain, cache); }
   let result = cache.get(building);
   if (!result) {
-    const heights = building.points.map(([x, z]) => terrainHeight(city, x, z));
+    const heights = footprintHeights(city, building);
     result = { base: Math.max(...heights), bottom: Math.min(...heights) - 0.1 };
     cache.set(building, result);
   }

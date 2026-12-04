@@ -7,6 +7,18 @@ license in `LICENSE`.
 
 Development priorities and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
 
+## Mappa e dimensioni — 4 dicembre 2026
+
+Analisi del metodo e limiti delle fonti in [docs/map-method.md](docs/map-method.md).
+Corrette 84 altezze stimate in base alla tipologia di edificio; provenienza
+registrata per tutte le altezze. Le fondamenta considerano anche dossi interni
+all'impronta e attraversamenti del reticolo altimetrico. Aggiunto il supporto alle
+larghezze esplicite delle singole corsie. `npm run map:audit` produce il rapporto
+sulle fonti dimensionali, sulle pendenze e sulle fondamenta da verificare.
+Il terreno attuale è già altimetrico, su griglia a 50 m: le sezioni storiche sotto
+che descrivono una città piatta precedono questa integrazione. Il DTM regionale
+a 5 m è una fonte individuata, non ancora integrata.
+
 ## Realismo — fisica e trasmissione AMG, 1 dicembre 2026
 
 La [scaletta in sette fasi](ROADMAP.md) parte dalla fisica. Il pezzo 1A introduce

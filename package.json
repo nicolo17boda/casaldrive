@@ -13,7 +13,9 @@
     "benchmark:vehicle": "node --import tsx scripts/benchmarkVehicle.ts",
     "benchmark:scene": "node --import tsx scripts/benchmarkScene.ts",
     "osm:fetch": "node --import tsx scripts/osm/fetch.ts",
-    "osm:widths": "node --import tsx scripts/osm/widths.ts"
+    "osm:widths": "node --import tsx scripts/osm/widths.ts",
+    "osm:buildings": "node --import tsx scripts/osm/buildings.ts",
+    "map:audit": "node --import tsx scripts/mapAudit.ts"
   },
   "dependencies": {
     "@babylonjs/core": "^9.37.2",
