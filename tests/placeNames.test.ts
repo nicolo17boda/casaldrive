@@ -8,9 +8,9 @@ import { roadsGeometry } from '../src/world/roadsGeometry';
 const city:City=JSON.parse(readFileSync('public/data/city.json','utf8'));
 const source=JSON.parse(readFileSync('public/data/source.geojson','utf8'));
 
-test('all nine source bridges retain their real geometry and connect to the road network',()=>{
+test('all source bridges retain their real geometry and connect to the road network',()=>{
   const bridges=source.features.filter((f:any)=>f.properties.highway && f.properties.bridge==='yes');
-  assert.equal(bridges.length,9);
+  assert.ok(bridges.length >= 9);
   for(const feature of bridges) {
     const id=Number(feature.id.split('/')[1]);
     const road=city.roads.find(r=>r.id===id)!;

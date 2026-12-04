@@ -44,18 +44,19 @@ export class EngineModel {
     }
     this.reverse = reverse;
     const coupled = wheelRpm(speed) * RATIOS[this.gear];
-    if (!reverse && Math.abs(speed) >= 0.5 && this.cooldown === 0) {
+    if (!reverse && Math.abs(speed) >= 0.5 && this.shiftRemaining === 0
+      && (this.cooldown === 0 || coupled < 1400 || coupled >= REDLINE)) {
       const previous = this.gear;
-      if (!controls.brake && coupled > (accelerating ? 6900 : 3200) && this.gear < RATIOS.length - 1) this.gear++;
-      else if (this.gear > 0 && coupled < (controls.brake ? 4200 : accelerating ? 2400 : 1800)
-        && wheelRpm(speed) * RATIOS[this.gear - 1] < REDLINE - 300) this.gear--;
+      if ((coupled >= REDLINE || !controls.brake && coupled > (accelerating ? 6900 : 3200)) && this.gear < RATIOS.length - 1) this.gear++;
+      else if (this.gear > 0 && coupled < (controls.brake ? 4200 : accelerating ? 4300 : 1800)
+        && wheelRpm(speed) * RATIOS[this.gear - 1] < (accelerating ? 6200 : REDLINE - 300)) this.gear--;
       if (this.gear !== previous) {
         this.downshifting = this.gear < previous;
         this.shiftRemaining = this.downshifting ? 0.24 : 0.12;
         // A braking downshift has no pedal load: give it its own audible pulse.
         this.shiftPulse = this.downshifting ? 0.8 : this.load;
         this.revMatchRpm = Math.min(REDLINE - 200, wheelRpm(speed) * RATIOS[this.gear] + 180);
-        this.cooldown = this.downshifting ? 0.26 : 0.65;
+        this.cooldown = this.downshifting ? 0.26 : 0.45;
       }
     }
     const shifting = this.shiftRemaining > 0;
@@ -68,7 +69,8 @@ export class EngineModel {
     const targetLoad = this.revMatch * 0.7 + (accelerating && !shifting ? 1 : 0);
     this.load += (targetLoad - this.load) * (1 - Math.exp(-dt * 12));
     // Clutch slip lets the engine rise off idle during launch, including reverse.
-    const launch = accelerating ? (reverse ? 1500 : A45S.launchRpm) : IDLE;
+    const launch = accelerating && (reverse || this.gear === 0)
+      ? (reverse ? 1500 : A45S.launchRpm) : IDLE;
     const target = Math.min(REDLINE, Math.max(launch,
       wheelRpm(speed) * (reverse ? A45S.reverseRatio : RATIOS[this.gear]),
       // Hold the blip target through initial clutch disengagement even while
@@ -80,8 +82,12 @@ export class EngineModel {
     this.boost += (targetBoost - this.boost) * (1 - Math.exp(-dt * (targetBoost > this.boost ? 3 : 11)));
     const ratio = reverse ? A45S.reverseRatio : RATIOS[this.gear];
     const limiter = wheelRpm(speed) * ratio >= REDLINE ? 0 : 1;
+    // Smooth clutch re-engagement instead of a 25% -> 100% torque step.
+    const shiftDuration = this.downshifting ? 0.24 : 0.12;
+    const recovery = Math.max(0, Math.min(1, (1 - this.shiftRemaining / shiftDuration - 0.25) / 0.75));
+    const clutch = shifting ? 0.25 + 0.75 * recovery * recovery * (3 - 2 * recovery) : 1;
     this.driveForce = accelerating ? engineTorque(this.rpm) * ratio * A45S.efficiency /
-      A45S.wheelRadius * (0.8 + this.boost * 0.2) * (shifting ? 0.25 : 1) * limiter : 0;
+      A45S.wheelRadius * (0.8 + this.boost * 0.2) * clutch * limiter : 0;
     // Estimated pumping/friction torque; clutch opens near standstill.
     this.engineBrakeForce = !accelerating && !shifting && Math.abs(speed) > 1
       ? (18 + this.rpm * 0.004) * ratio * A45S.efficiency / A45S.wheelRadius : 0;

@@ -1,3 +1,4 @@
+import { validStreetDetails } from './streetDetails';
 import type { City } from "./types";
 import { validTerrain } from './terrain';
 export function testWorld(): City {
@@ -76,5 +77,12 @@ export async function loadCity(): Promise<City> {
       if (validTerrain(terrain, city)) city.terrain = terrain;
     }
   } catch { /* retain the existing flat city */ }
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}data/street-details.json`);
+    if(response.ok) {
+      const details: unknown = await response.json();
+      if(validStreetDetails(details,city)) city.streetDetails=details;
+    }
+  } catch { /* Optional local detail layer. */ }
   return city;
 }

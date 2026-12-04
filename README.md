@@ -7,6 +7,46 @@ license in `LICENSE`.
 
 Development priorities and acceptance criteria are tracked in [ROADMAP.md](ROADMAP.md).
 
+## Cambio automatico — 4 dicembre 2026
+
+Ripresa dall'andatura di crociera con scalate più pronte e limite ai giri della
+marcia inferiore per evitare oscillazioni. Un rapporto troppo lungo dopo un
+rallentamento può superare il tempo di attesa, completando comunque la cambiata
+in corso. Riattacco della frizione progressivo al posto del salto di coppia
+25% → 100%. Il regime di lancio è limitato a prima e retromarcia: nelle altre
+marce i giri seguono il rapporto e la velocità. Taratura di gioco, non software
+originale del cambio Mercedes.
+
+## Ultimo ampliamento — 4 dicembre 2026
+
+Mappa estesa a **6,75 × 6,01 km** (circa **40,6 km²**, 2,05 volte la versione
+precedente): **5.362 edifici, 2.941 tratti stradali e 541 aree**. Confini:
+`45.110, 8.405, 45.164, 8.491`. Il terreno incluso copre l'intero rettangolo.
+L'importatore scarica le aree grandi in quattro riquadri e unifica gli elementi
+per tipo e identificativo OSM prima di ricostruire gli edifici con cortili.
+Le etichette restano esclusivamente nell'HUD e nella minimappa.
+I conteggi nelle sezioni successive si riferiscono agli aggiornamenti precedenti.
+
+## Mappa ampliata — 4 dicembre 2026
+
+Copertura estesa a circa **4,6 × 4,3 km**, 6,28 volte l'area precedente:
+**3.820 edifici, 2.467 tratti stradali, 353 aree** da un nuovo download OSM.
+Nuovi confini predefiniti: `45.118, 8.425, 45.157, 8.483` (sud, ovest, nord, est).
+Il DEM incluso copre la nuova area. La camera panoramica adatta distanza di
+visibilità e nebbia alla mappa ampliata. I nomi di vie e piazze compaiono solo
+nell'HUD e nella minimappa; le etichette sovrapposte alla scena 3D sono rimosse.
+Priorità di sviluppo: completare la copertura della mappa prima dei dettagli.
+
+## Guida arcade — 4 dicembre 2026
+
+Sterzo e frenata hanno ora budget di aderenza separati: frenare non annulla
+la capacità di curvare. Risposta dello sterzo più rapida e aderenza laterale
+arcade a 14,5 m/s²; il freno a mano riduce la presa laterale ma mantiene la
+rotazione richiesta. Questo sostituisce il precedente cerchio di aderenza
+condiviso descritto nelle sezioni storiche. Test di frenata con curva a destra
+e sinistra verificano rallentamento e deviazione superiore a 4 m in un secondo
+partendo da 90 km/h. La taratura è arcade, non una simulazione AMG certificata.
+
 ## Mappa e dimensioni — 4 dicembre 2026
 
 Analisi del metodo e limiti delle fonti in [docs/map-method.md](docs/map-method.md).

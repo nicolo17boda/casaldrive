@@ -1,6 +1,6 @@
 export type Bbox = [number, number, number, number];
-// South, west, north, east: centre and surrounding neighbourhoods (~1.9 × 1.7 km).
-export const DEFAULT_BBOX: Bbox = [45.130, 8.440, 45.145, 8.464];
+// South, west, north, east: expanded urban area (~6.8 × 6.0 km).
+export const DEFAULT_BBOX: Bbox = [45.110, 8.405, 45.164, 8.491];
 export function parseBbox(value?: string): Bbox {
   if (!value) return [...DEFAULT_BBOX];
   const coordinates = value.split(',').map(Number);
@@ -14,5 +14,5 @@ export function parseBbox(value?: string): Bbox {
 export function overpassQuery(bbox: Bbox) {
   const selectors = ['highway', 'building', 'leisure', 'landuse', 'natural', 'waterway', '"amenity"="parking"', '"place"="square"'];
   // Fetch relation members and their nodes too, to reconstruct complete courtyards.
-  return `[out:json][timeout:90];(${selectors.map(tag => `way[${tag}](${bbox});relation[${tag}][type=multipolygon](${bbox});`).join('')});(._;>>;);out body;`;
+  return `[out:json][timeout:90];(node[highway~"^(crossing|traffic_signals|stop|give_way|street_lamp)$"](${bbox});${selectors.map(tag => `way[${tag}](${bbox});relation[${tag}][type=multipolygon](${bbox});`).join('')});(._;>>;);out body;`;
 }

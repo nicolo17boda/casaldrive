@@ -59,12 +59,12 @@ test('upshift torque cut is applied to propulsion, not just the sound', () => {
   assert.ok(e.driveForce > before * 0.45);
 });
 
-test('hard braking consumes lateral grip and stops 100–0 without numerical reversal', () => {
+test('arcade braking preserves lateral grip and stops 100–0 without numerical reversal', () => {
   const coast = moving(20), braking = moving(20);
   coast.vx = braking.vx = 10;
   stepVehicle(coast, emptyControls(), 1 / 120, city);
   stepVehicle(braking, brake, 1 / 120, city);
-  assert.ok(Math.abs(braking.lateralAcceleration) < Math.abs(coast.lateralAcceleration) * 0.3);
+  assert.ok(Math.abs(braking.lateralAcceleration) >= Math.abs(coast.lateralAcceleration) * 0.95);
   const s = moving(100 / 3.6);
   for (let i = 0; i < 1200 && s.speed > 0.3; i++) stepVehicle(s, brake, 1 / 120, city);
   assert.ok(s.distance > 33 && s.distance < 42, `braking distance ${s.distance}`);

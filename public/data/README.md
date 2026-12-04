@@ -30,7 +30,13 @@ versus estimated widths for every road in the expanded dataset.
 
 ## Expanded region
 
-Default bounds: south 45.130, west 8.440, north 45.145, east 8.464.
+Default bounds: south 45.110, west 8.405, north 45.164, east 8.491.
+Final expansion: 5,362 buildings, 2,941 road segments, 541 areas; ~6.75 × 6.01 km.
+Downloaded as four map API tiles, deduplicated by OSM type/id.
+The following expansion figures are historical.
+The 4 December expansion covers approximately 4.6 × 4.3 km with 3,820 buildings,
+2,467 road segments and 353 areas. The existing DEM covers these bounds.
+The following counts describe the earlier dataset.
 The 24 November update contains 1,679 buildings, 1,205 road segments and
 136 areas. Source URL, download timestamp and counts are in `provenance.json`.
 Use `OSM_BBOX="south,west,north,east" npm run osm:fetch` for a different region.

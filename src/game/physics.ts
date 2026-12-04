@@ -6,12 +6,12 @@ import { A45S } from './vehicleSpecs';
 import { EngineModel } from './engineModel';
 import { terrainPose } from '../geo/terrain';
 export const TOP_SPEED_KMH = A45S.topSpeedKmh;
-// First handling increment: planar, dry-road approximation, not a calibrated A45 model.
+// Arcade handling: independent steering grip keeps braking turns controllable.
 export const HANDLING = {
   wheelbase: A45S.wheelbase,
   maxSteeringAngle: 0.48,
-  lateralAcceleration: 9.81 * A45S.grip,
-  yawResponse: 6,
+  lateralAcceleration: 14.5,
+  yawResponse: 12,
 };
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 export const steeringAngle = (steering: number, speed: number) =>
@@ -102,7 +102,7 @@ export function stepVehicle(
 ) {
   if (!Number.isFinite(dt) || dt <= 0) return;
   const steer = Number(c.left) - Number(c.right);
-  s.steering += (steer - s.steering) * (1 - Math.exp(-9 * dt));
+  s.steering += (steer - s.steering) * (1 - Math.exp(-16 * dt));
   const previousSpeed = s.speed;
   const slope = terrainPose(city, s.x, s.z, s.yaw);
   const gravity = -9.81 * Math.sin(slope.pitch);
@@ -113,8 +113,11 @@ export function stepVehicle(
   // is applied in the tick which stops a forward-moving car.
   const drive = braking || c.handbrake ? 0 : s.engine.driveForce * (reversing ? -1 : 1);
   const brakingAcceleration = (braking ? A45S.brakeDeceleration : 0) + (c.handbrake ? 4 : 0);
+  // Longitudinal braking retains its own tire limit. Arcade steering has an
+  // independent lateral budget, so a held brake cannot disable cornering.
+  const longitudinalLimit = 9.81 * A45S.grip;
   const tireAcceleration = clamp(drive / A45S.mass - Math.sign(s.speed) *
-    (brakingAcceleration + s.engine.engineBrakeForce / A45S.mass), HANDLING.lateralAcceleration);
+    (brakingAcceleration + s.engine.engineBrakeForce / A45S.mass), longitudinalLimit);
   const resistance = 0.5 * 1.225 * A45S.dragArea * s.speed * s.speed / A45S.mass +
     A45S.rollingResistance * 9.81;
   let nextSpeed = s.speed + tireAcceleration * dt;
@@ -127,9 +130,9 @@ export function stepVehicle(
   else nextSpeed += gravity * dt;
   s.speed = Math.max(-A45S.reverseLimit, Math.min(TOP_SPEED_KMH / 3.6, nextSpeed));
   s.longitudinalAcceleration = (s.speed - previousSpeed) / dt;
-  // Friction circle: braking/drive consume the same tire budget as cornering.
-  const lateralLimit = Math.sqrt(Math.max(0, HANDLING.lateralAcceleration ** 2 - tireAcceleration ** 2)) * (c.handbrake ? 0.4 : 1);
-  const yawLimit = lateralLimit / Math.max(Math.abs(s.speed), 1);
+  const lateralLimit = HANDLING.lateralAcceleration * (c.handbrake ? 0.55 : 1);
+  // Space allows sliding, but still rotates the nose into the requested turn.
+  const yawLimit = HANDLING.lateralAcceleration / Math.max(Math.abs(s.speed), 1);
   const targetYawRate = clamp(s.speed / HANDLING.wheelbase *
     Math.tan(steeringAngle(s.steering, s.speed)), yawLimit);
   s.yawRate += (targetYawRate - s.yawRate) * (1 - Math.exp(-HANDLING.yawResponse * dt));
@@ -143,7 +146,7 @@ export function stepVehicle(
   s.vz -= Math.cos(s.yaw) * (s.speed - previousSpeed);
   const sin = Math.sin(desiredYaw), cos = Math.cos(desiredYaw);
   const lateralSpeed = s.vx * cos - s.vz * sin;
-  const correction = clamp(-lateralSpeed * (1 - Math.exp(-(c.handbrake ? 2 : 12) * dt)), lateralLimit * dt);
+  const correction = clamp(-lateralSpeed * (1 - Math.exp(-(c.handbrake ? 3 : 20) * dt)), lateralLimit * dt);
   s.vx += cos * correction;
   s.vz -= sin * correction;
   s.lateralAcceleration = correction / dt;

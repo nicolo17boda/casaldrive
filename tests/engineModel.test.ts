@@ -134,3 +134,42 @@ test('hard braking produces distinct blips even after pedal load has vanished', 
     assert.equal(engine.revMatch, 0);
   }
 });
+
+test('throttle after cruising selects a useful passing gear without hunting', () => {
+  for (const hz of [60,120,240]) {
+    const engine = new EngineModel();
+    for(let i=0;i<hz*5;i++) engine.update(40,emptyControls(),1/hz);
+    const cruiseGear=engine.gear;
+    for(let i=0;i<hz*1.5;i++) engine.update(40,{...emptyControls(),throttle:true},1/hz);
+    assert.ok(engine.gear < cruiseGear);
+    assert.ok(engine.rpm>4000 && engine.rpm<6500);
+    const passingGear=engine.gear;
+    for(let i=0;i<hz*3;i++) {
+      engine.update(40,{...emptyControls(),throttle:true},1/hz);
+      assert.equal(engine.gear,passingGear);
+      assert.ok(engine.driveForce>0);
+    }
+  }
+});
+
+test('rapid slowdown after an upshift recovers without waiting in an unusable gear', () => {
+  const engine=new EngineModel(), gas={...emptyControls(),throttle:true};
+  for(let i=0;i<600;i++) engine.update(40,emptyControls(),1/120);
+  for(let i=0;i<240;i++) engine.update(2,gas,1/120);
+  assert.equal(engine.gear,0);
+  assert.ok(engine.driveForce>1000);
+});
+
+test('upshift torque returns progressively before clutch engagement completes', () => {
+  const engine=new EngineModel(), gas={...emptyControls(),throttle:true};
+  for(let i=0;i<240;i++) engine.update(13,gas,1/120);
+  engine.update(15,gas,1/120);
+  const cut=engine.driveForce;
+  for(let i=0;i<10;i++) engine.update(15,gas,1/120);
+  assert.ok(engine.shiftRemaining>0);
+  assert.ok(engine.driveForce>cut*2);
+  const before=engine.driveForce;
+  for(let i=0;i<5;i++) engine.update(15,gas,1/120);
+  assert.equal(engine.shiftRemaining,0);
+  assert.ok(engine.driveForce<before*1.5);
+});

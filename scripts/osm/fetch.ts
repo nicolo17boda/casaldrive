@@ -1,3 +1,4 @@
+import { extractStreetDetails } from '../../src/geo/streetDetails';
 import { mkdir, writeFile, rename, readFile } from "node:fs/promises";
 import { convert, geojson, type OsmWay } from "./convert";
 import { normalize } from "./normalize";
@@ -18,12 +19,34 @@ async function main() {
     raw = JSON.parse(await readFile(input, "utf8"));
     source = process.env.OSM_SOURCE_URL ?? "local OSM input";
   }
-  else
-    for (const endpoint of endpoints) {
+  else {
+    // The map API rejects dense/large requests. Fetch four complete quadrants
+    // and deduplicate by OSM type/id before reconstructing relation rings.
+    if ((bbox[2]-bbox[0])*(bbox[3]-bbox[1]) > 0.003) {
+      const midLat=(bbox[0]+bbox[2])/2, midLon=(bbox[1]+bbox[3])/2;
+      const tiles = [[bbox[1],bbox[0],midLon,midLat], [midLon,bbox[0],bbox[3],midLat],
+        [bbox[1],midLat,midLon,bbox[2]], [midLon,midLat,bbox[3],bbox[2]]];
+      try {
+        const merged = new Map<string,OsmWay>();
+        for (const tile of tiles) {
+          const url=`https://api.openstreetmap.org/api/0.6/map.json?bbox=${tile}`;
+          console.log(`Downloading ${url}`);
+          const response=await fetch(url,{headers:{'User-Agent':'CasalDrive/0.1 (local map prototype)'},signal:AbortSignal.timeout(60000)});
+          if(!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data=await response.json() as {elements:OsmWay[]};
+          if(!data.elements?.length) throw new Error('Empty map tile');
+          for(const element of data.elements) merged.set(`${element.type}/${element.id}`,element);
+        }
+        raw={elements:[...merged.values()]};
+        source=`${apiUrl}&download=2x2-tiles`;
+      } catch(error) { console.warn(String(error)); }
+    }
+    for (const endpoint of raw ? [] : endpoints) {
       try {
         console.log(`Downloading ${endpoint}`);
         const response = await fetch(endpoint, {
           ...(endpoint === apiUrl ? {} : {method: "POST", body: new URLSearchParams({data:query})}),
+          headers: { "User-Agent": "CasalDrive/0.1 (local map prototype)" },
           signal: AbortSignal.timeout(45000),
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -34,6 +57,7 @@ async function main() {
         console.warn(String(error));
       }
     }
+  }
   if (!raw?.elements?.length)
     throw new Error(
       "OSM unavailable or empty. Existing data retained; application can use the labeled test circuit.",
@@ -64,12 +88,13 @@ async function main() {
         origin: city.origin,
         counts: { roads: city.roads.length, buildings: city.buildings.length, areas: city.areas.length },
         limitations:
-          "OSM polygons and assembled multipolygon courtyards. Incomplete relations skipped. Flat terrain including bridge decks; underground tunnels excluded. Heights estimated where absent.",
+          "OSM polygons and assembled multipolygon courtyards. Incomplete relations skipped. Terrain loaded separately; bridge decks follow the DEM; underground tunnels excluded. Heights estimated where absent.",
       },
       null,
       2,
     ),
   );
+  await writeFile("public/data/street-details.json", JSON.stringify(extractStreetDetails(city, raw.elements)));
   await writeFile("public/data/city.json.tmp", JSON.stringify(city));
   await rename("public/data/city.json.tmp", "public/data/city.json");
   console.log(

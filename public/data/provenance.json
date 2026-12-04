@@ -1,14 +1,14 @@
 {
-  "source": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.440,45.130,8.464,45.145",
+  "source": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.405,45.110,8.491,45.164&download=2x2-tiles",
   "query": null,
   "bbox": [
-    45.13,
-    8.44,
-    45.145,
-    8.464
+    45.11,
+    8.405,
+    45.164,
+    8.491
   ],
-  "downloadedAt": "2026-11-24T21:35:31.248Z",
-  "attribution": "© OpenStreetMap contributors",
+  "downloadedAt": "2026-12-04T16:21:51.996Z",
+  "attribution": "\u00a9 OpenStreetMap contributors",
   "license": "ODbL-1.0",
   "copyright": "https://www.openstreetmap.org/copyright",
   "projection": "Local equirectangular, WGS84 radius 6378137, X east / Z south, metres",
@@ -17,16 +17,16 @@
     45.1372
   ],
   "counts": {
-    "roads": 1214,
-    "buildings": 1679,
-    "areas": 136
+    "roads": 2941,
+    "buildings": 5362,
+    "areas": 541
   },
-  "limitations": "Flat terrain including bridge decks; underground tunnels excluded. Heights estimated where absent. Incomplete relations skipped.",
-  "processing": {
-    "bridges": {
-      "source": "bundled source.geojson",
-      "restored": 9,
-      "representation": "Flat drivable bridge decks; no elevation simulation"
-    }
-  }
+  "limitations": "OSM polygons and assembled multipolygon courtyards. Incomplete relations skipped. Terrain loaded separately; bridge decks follow the DEM; underground tunnels excluded. Heights estimated where absent.",
+  "downloadTiles": [
+    "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.405,45.110,8.448,45.137",
+    "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.448,45.110,8.491,45.137",
+    "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.405,45.137,8.448,45.164",
+    "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.448,45.137,8.491,45.164"
+  ],
+  "processing": "Merged four map API responses by element type/id before normalization; incomplete relation rings skipped."
 }

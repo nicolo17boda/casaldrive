@@ -1,17 +1,17 @@
 {
   "note": "Diagnostics of the bundled model, not ground measurements. Grades sampled every <=5 m from the coarse DEM.",
-  "roads": 1214,
-  "buildings": 1679,
+  "roads": 2941,
+  "buildings": 5362,
   "widthSources": {
-    "estimated": 1120,
-    "lanes": 91,
-    "width": 3
+    "estimated": 2662,
+    "lanes": 264,
+    "width": 15
   },
   "heightSources": {
-    "building:levels": 52,
-    "estimated": 1541,
-    "estimated:type": 84,
-    "height": 2
+    "building:levels": 98,
+    "estimated": 4798,
+    "estimated:type": 455,
+    "height": 11
   },
   "terrain": {
     "step": 50,
@@ -20,178 +20,329 @@
   },
   "steepestRoads": [
     {
-      "id": 72368464,
-      "name": "Via Fratelli Sosso",
-      "width": 5.5,
+      "id": 358193079,
+      "name": "path",
+      "width": 1.8,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 13.7
+      "maxGradePercent": 20.3
     },
     {
-      "id": 97073645,
+      "id": 358124435,
       "name": "service",
       "width": 3,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 13.7
+      "maxGradePercent": 20
     },
     {
-      "id": 1022641688,
-      "name": "path",
-      "width": 1.8,
+      "id": 120396152,
+      "name": "Strada Pontestura",
+      "width": 5.5,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 13.7
+      "maxGradePercent": 19
     },
     {
-      "id": 291602270,
-      "name": "Salita Sant'Anna",
+      "id": 97535283,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 18.2
+    },
+    {
+      "id": 80582672,
+      "name": "residential",
+      "width": 3.25,
+      "source": "lanes",
+      "bridge": false,
+      "maxGradePercent": 17.2
+    },
+    {
+      "id": 97825606,
+      "name": "Strada Collina Ronzone",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 17.2
+    },
+    {
+      "id": 219372543,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 17.1
+    },
+    {
+      "id": 358096967,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 17.1
+    },
+    {
+      "id": 733106010,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 17
+    },
+    {
+      "id": 71055565,
+      "name": "service",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.9
+    },
+    {
+      "id": 534542798,
+      "name": "service",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.9
+    },
+    {
+      "id": 97533528,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.7
+    },
+    {
+      "id": 99299137,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.5
+    },
+    {
+      "id": 99502536,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.5
+    },
+    {
+      "id": 97825607,
+      "name": "Strada Collina Ronzone",
+      "width": 5.5,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.3
+    },
+    {
+      "id": 358181244,
+      "name": "track",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 16.2
+    },
+    {
+      "id": 99298955,
+      "name": "service",
+      "width": 3,
+      "source": "estimated",
+      "bridge": false,
+      "maxGradePercent": 15.7
+    },
+    {
+      "id": 180506873,
+      "name": "Strada Parona",
       "width": 6,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 13.6
+      "maxGradePercent": 15.6
     },
     {
-      "id": 72368460,
-      "name": "Via Giovanni Pascoli",
-      "width": 5.5,
+      "id": 92043854,
+      "name": "track",
+      "width": 3,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 12.4
+      "maxGradePercent": 15.4
     },
     {
-      "id": 72368472,
-      "name": "Via Giacomo Leopardi",
-      "width": 5.5,
+      "id": 83911957,
+      "name": "service",
+      "width": 3,
       "source": "estimated",
       "bridge": false,
-      "maxGradePercent": 11.5
-    },
-    {
-      "id": 468787612,
-      "name": "steps",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 9.3
-    },
-    {
-      "id": 1363831794,
-      "name": "footway",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 9.3
-    },
-    {
-      "id": 302032066,
-      "name": "primary",
-      "width": 3.75,
-      "source": "lanes",
-      "bridge": false,
-      "maxGradePercent": 9.2
-    },
-    {
-      "id": 81356644,
-      "name": "Via Sordi",
-      "width": 3.5,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.6
-    },
-    {
-      "id": 182673706,
-      "name": "footway",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.4
-    },
-    {
-      "id": 1016169619,
-      "name": "footway",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.4
-    },
-    {
-      "id": 1139700925,
-      "name": "footway",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.4
-    },
-    {
-      "id": 1022641691,
-      "name": "path",
-      "width": 1.8,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.3
-    },
-    {
-      "id": 84147025,
-      "name": "pedestrian",
-      "width": 5,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.2
-    },
-    {
-      "id": 182685094,
-      "name": "Via Giulio Monteverde",
-      "width": 5.5,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 8.2
-    },
-    {
-      "id": 1363831791,
-      "name": "Lungo Po",
-      "width": 5,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 7.6
-    },
-    {
-      "id": 1363831798,
-      "name": "Lungo Po",
-      "width": 5,
-      "source": "estimated",
-      "bridge": false,
-      "maxGradePercent": 7.6
-    },
-    {
-      "id": 34135273,
-      "name": "primary",
-      "width": 7,
-      "source": "lanes",
-      "bridge": true,
-      "maxGradePercent": 7.6
-    },
-    {
-      "id": 135770744,
-      "name": "cycleway",
-      "width": 2.5,
-      "source": "estimated",
-      "bridge": true,
-      "maxGradePercent": 7.6
+      "maxGradePercent": 15.1
     }
   ],
   "foundationsToReview": [
     {
+      "id": 363448406,
+      "name": "Cascina Pastrona",
+      "relief": 6.73
+    },
+    {
+      "id": 310351475,
+      "relief": 6.72
+    },
+    {
+      "id": 363445839,
+      "relief": 6.1
+    },
+    {
+      "id": 85194764,
+      "name": "Cascina Serniola",
+      "relief": 5.73
+    },
+    {
+      "id": 440353286,
+      "relief": 5.71
+    },
+    {
+      "id": 84333788,
+      "relief": 5.64
+    },
+    {
       "id": 81246670,
       "relief": 5.41
+    },
+    {
+      "id": 337386774,
+      "relief": 5.38
+    },
+    {
+      "id": 358093141,
+      "relief": 5.37
+    },
+    {
+      "id": 310351464,
+      "relief": 5.27
+    },
+    {
+      "id": 310351474,
+      "relief": 5.23
+    },
+    {
+      "id": 180357080,
+      "relief": 5.04
+    },
+    {
+      "id": 174460901,
+      "relief": 4.87
+    },
+    {
+      "id": 42066540,
+      "name": "Centro Commerciale \"La Cittadella\"",
+      "relief": 4.87
+    },
+    {
+      "id": 310351478,
+      "relief": 4.84
+    },
+    {
+      "id": 310230985,
+      "relief": 4.74
+    },
+    {
+      "id": 363445877,
+      "relief": 4.73
+    },
+    {
+      "id": 268846204,
+      "relief": 4.62
+    },
+    {
+      "id": 337374999,
+      "relief": 4.6
+    },
+    {
+      "id": 363445883,
+      "relief": 4.6
+    },
+    {
+      "id": 272434851,
+      "relief": 4.49
+    },
+    {
+      "id": 337388117,
+      "relief": 4.47
+    },
+    {
+      "id": 363446017,
+      "relief": 4.46
+    },
+    {
+      "id": 358095102,
+      "relief": 4.45
+    },
+    {
+      "id": 363448456,
+      "relief": 4.44
+    },
+    {
+      "id": 363446273,
+      "relief": 4.42
+    },
+    {
+      "id": 363446307,
+      "relief": 4.41
+    },
+    {
+      "id": 310351488,
+      "relief": 4.39
+    },
+    {
+      "id": 268846201,
+      "relief": 4.26
+    },
+    {
+      "id": 363445864,
+      "relief": 4.26
+    },
+    {
+      "id": 84333791,
+      "relief": 4.22
+    },
+    {
+      "id": 363445857,
+      "relief": 4.11
     },
     {
       "id": 180685778,
       "relief": 4.09
     },
     {
+      "id": 308039034,
+      "relief": 4
+    },
+    {
       "id": 302741292,
       "relief": 4
+    },
+    {
+      "id": 468787418,
+      "relief": 3.99
+    },
+    {
+      "id": 307716745,
+      "relief": 3.93
+    },
+    {
+      "id": 272434845,
+      "relief": 3.9
+    },
+    {
+      "id": -414784100,
+      "relief": 3.85
+    },
+    {
+      "id": 358373355,
+      "relief": 3.82
     },
     {
       "id": 302739601,
@@ -202,8 +353,53 @@
       "relief": 3.78
     },
     {
+      "id": 308039056,
+      "relief": 3.75
+    },
+    {
+      "id": 363445831,
+      "relief": 3.75
+    },
+    {
+      "id": 358091813,
+      "relief": 3.74
+    },
+    {
+      "id": 358097170,
+      "name": "Cascina Vecchia",
+      "relief": 3.7
+    },
+    {
+      "id": 440353285,
+      "relief": 3.67
+    },
+    {
+      "id": 310351519,
+      "relief": 3.65
+    },
+    {
+      "id": 358373300,
+      "relief": 3.64
+    },
+    {
+      "id": 81470458,
+      "relief": 3.59
+    },
+    {
+      "id": 358097877,
+      "relief": 3.57
+    },
+    {
       "id": 81514542,
       "relief": 3.55
+    },
+    {
+      "id": 310351503,
+      "relief": 3.53
+    },
+    {
+      "id": 358125197,
+      "relief": 3.53
     },
     {
       "id": 50414803,
@@ -211,48 +407,383 @@
       "relief": 3.51
     },
     {
+      "id": 180685779,
+      "relief": 3.47
+    },
+    {
+      "id": 161148822,
+      "relief": 3.44
+    },
+    {
+      "id": 358114575,
+      "relief": 3.42
+    },
+    {
+      "id": 363448484,
+      "relief": 3.39
+    },
+    {
+      "id": 440353283,
+      "relief": 3.35
+    },
+    {
+      "id": 310351462,
+      "relief": 3.34
+    },
+    {
+      "id": 358129235,
+      "relief": 3.32
+    },
+    {
       "id": 301269355,
       "relief": 3.29
+    },
+    {
+      "id": 468787490,
+      "relief": 3.28
+    },
+    {
+      "id": 337388132,
+      "relief": 3.27
+    },
+    {
+      "id": 81091417,
+      "relief": 3.25
     },
     {
       "id": 302741290,
       "relief": 3.25
     },
     {
+      "id": 363445846,
+      "relief": 3.16
+    },
+    {
       "id": 474854215,
       "relief": 3.13
+    },
+    {
+      "id": 363445848,
+      "relief": 3.1
+    },
+    {
+      "id": 161148817,
+      "relief": 3.09
+    },
+    {
+      "id": 310226316,
+      "name": "Villa Regina Apostolorum",
+      "relief": 3.08
     },
     {
       "id": 308039058,
       "relief": 3.07
     },
     {
+      "id": 307716753,
+      "relief": 3.06
+    },
+    {
+      "id": 440353280,
+      "relief": 3.05
+    },
+    {
+      "id": 363446012,
+      "relief": 3.01
+    },
+    {
+      "id": 363446079,
+      "relief": 3.01
+    },
+    {
+      "id": 307716754,
+      "relief": 3
+    },
+    {
+      "id": 337981938,
+      "relief": 3
+    },
+    {
+      "id": 337374951,
+      "relief": 2.99
+    },
+    {
+      "id": 363445835,
+      "relief": 2.99
+    },
+    {
+      "id": 363445884,
+      "relief": 2.99
+    },
+    {
+      "id": 243174055,
+      "name": "Ospedale Santo Spirito",
+      "relief": 2.98
+    },
+    {
+      "id": 307716775,
+      "relief": 2.98
+    },
+    {
       "id": -402497500,
       "relief": 2.96
+    },
+    {
+      "id": 308039011,
+      "relief": 2.96
+    },
+    {
+      "id": 85194771,
+      "relief": 2.94
+    },
+    {
+      "id": 245064943,
+      "relief": 2.93
+    },
+    {
+      "id": 268846227,
+      "relief": 2.92
     },
     {
       "id": 291730666,
       "relief": 2.92
     },
     {
+      "id": 337374995,
+      "relief": 2.9
+    },
+    {
+      "id": 363446245,
+      "relief": 2.9
+    },
+    {
+      "id": 337374957,
+      "relief": 2.89
+    },
+    {
+      "id": 358095232,
+      "relief": 2.88
+    },
+    {
+      "id": 308039020,
+      "relief": 2.87
+    },
+    {
+      "id": 363446341,
+      "relief": 2.87
+    },
+    {
+      "id": 268846236,
+      "relief": 2.86
+    },
+    {
+      "id": 268846228,
+      "relief": 2.85
+    },
+    {
+      "id": 337388131,
+      "relief": 2.85
+    },
+    {
       "id": 302741288,
       "relief": 2.84
+    },
+    {
+      "id": 165408553,
+      "relief": 2.83
+    },
+    {
+      "id": 468787500,
+      "relief": 2.83
+    },
+    {
+      "id": 337374971,
+      "relief": 2.8
+    },
+    {
+      "id": 358105729,
+      "relief": 2.78
+    },
+    {
+      "id": 310226326,
+      "relief": 2.77
+    },
+    {
+      "id": 307716791,
+      "relief": 2.76
+    },
+    {
+      "id": 310226315,
+      "relief": 2.76
+    },
+    {
+      "id": 310226331,
+      "relief": 2.75
+    },
+    {
+      "id": 363446084,
+      "relief": 2.75
     },
     {
       "id": 180685785,
       "relief": 2.74
     },
     {
+      "id": 310351487,
+      "relief": 2.74
+    },
+    {
+      "id": 363448407,
+      "relief": 2.74
+    },
+    {
+      "id": 310226318,
+      "relief": 2.72
+    },
+    {
+      "id": 363448416,
+      "relief": 2.72
+    },
+    {
+      "id": 310230998,
+      "relief": 2.69
+    },
+    {
+      "id": 337374986,
+      "relief": 2.69
+    },
+    {
+      "id": 363446310,
+      "relief": 2.69
+    },
+    {
+      "id": 363448423,
+      "relief": 2.67
+    },
+    {
+      "id": 158639721,
+      "relief": 2.66
+    },
+    {
+      "id": 174460893,
+      "relief": 2.65
+    },
+    {
+      "id": 337374994,
+      "relief": 2.65
+    },
+    {
+      "id": 180357083,
+      "relief": 2.64
+    },
+    {
+      "id": 363446348,
+      "relief": 2.64
+    },
+    {
+      "id": 168868113,
+      "relief": 2.63
+    },
+    {
       "id": 180685784,
       "relief": 2.63
+    },
+    {
+      "id": 310230982,
+      "relief": 2.63
+    },
+    {
+      "id": 337375005,
+      "relief": 2.63
+    },
+    {
+      "id": 310351491,
+      "relief": 2.62
+    },
+    {
+      "id": 363448413,
+      "relief": 2.62
+    },
+    {
+      "id": 173457227,
+      "relief": 2.62
+    },
+    {
+      "id": 358095313,
+      "relief": 2.61
+    },
+    {
+      "id": 358129241,
+      "relief": 2.61
+    },
+    {
+      "id": 363448443,
+      "relief": 2.6
+    },
+    {
+      "id": 307716765,
+      "relief": 2.59
+    },
+    {
+      "id": 574214993,
+      "name": "Tenuta Migliavacca",
+      "relief": 2.58
+    },
+    {
+      "id": 308039054,
+      "relief": 2.57
+    },
+    {
+      "id": 363448409,
+      "relief": 2.57
+    },
+    {
+      "id": 257627202,
+      "relief": 2.57
     },
     {
       "id": 302586237,
       "relief": 2.57
     },
     {
+      "id": 168868128,
+      "relief": 2.55
+    },
+    {
+      "id": 363445832,
+      "relief": 2.55
+    },
+    {
+      "id": 363445862,
+      "relief": 2.54
+    },
+    {
       "id": 307876821,
       "relief": 2.54
+    },
+    {
+      "id": 468787509,
+      "relief": 2.53
+    },
+    {
+      "id": 308038938,
+      "relief": 2.51
+    },
+    {
+      "id": 310230991,
+      "relief": 2.5
+    },
+    {
+      "id": 337375019,
+      "relief": 2.5
+    },
+    {
+      "id": 337374966,
+      "relief": 2.49
+    },
+    {
+      "id": 337386747,
+      "relief": 2.49
     },
     {
       "id": 302743188,
@@ -263,11 +794,39 @@
       "relief": 2.47
     },
     {
+      "id": 337374992,
+      "relief": 2.47
+    },
+    {
+      "id": 363445851,
+      "relief": 2.46
+    },
+    {
+      "id": 310226328,
+      "relief": 2.45
+    },
+    {
+      "id": 337374963,
+      "relief": 2.44
+    },
+    {
+      "id": 574214991,
+      "relief": 2.44
+    },
+    {
       "id": 180685777,
       "relief": 2.43
     },
     {
-      "id": 302587179,
+      "id": 308039045,
+      "relief": 2.43
+    },
+    {
+      "id": 168868118,
+      "relief": 2.42
+    },
+    {
+      "id": 268846214,
       "relief": 2.42
     },
     {
@@ -275,36 +834,308 @@
       "relief": 2.42
     },
     {
+      "id": 310351517,
+      "relief": 2.42
+    },
+    {
+      "id": 363448412,
+      "relief": 2.42
+    },
+    {
+      "id": 302587179,
+      "relief": 2.42
+    },
+    {
+      "id": 165408562,
+      "relief": 2.4
+    },
+    {
+      "id": 174460891,
+      "relief": 2.4
+    },
+    {
+      "id": 440353282,
+      "relief": 2.4
+    },
+    {
+      "id": 310230984,
+      "relief": 2.39
+    },
+    {
+      "id": 468787492,
+      "relief": 2.39
+    },
+    {
       "id": 474854212,
       "relief": 2.39
+    },
+    {
+      "id": 161148768,
+      "relief": 2.39
+    },
+    {
+      "id": 168868091,
+      "relief": 2.38
+    },
+    {
+      "id": 307716751,
+      "relief": 2.38
+    },
+    {
+      "id": 310230996,
+      "relief": 2.38
+    },
+    {
+      "id": 358151837,
+      "relief": 2.38
     },
     {
       "id": 302741291,
       "relief": 2.35
     },
     {
+      "id": 358092419,
+      "relief": 2.34
+    },
+    {
+      "id": 308038928,
+      "relief": 2.33
+    },
+    {
+      "id": 310230995,
+      "relief": 2.33
+    },
+    {
+      "id": 363448479,
+      "relief": 2.33
+    },
+    {
+      "id": 272434852,
+      "relief": 2.32
+    },
+    {
+      "id": 310351550,
+      "relief": 2.32
+    },
+    {
+      "id": 337375021,
+      "relief": 2.32
+    },
+    {
+      "id": 168976489,
+      "relief": 2.31
+    },
+    {
+      "id": 310226321,
+      "relief": 2.31
+    },
+    {
       "id": 302743186,
       "relief": 2.3
+    },
+    {
+      "id": 268846208,
+      "relief": 2.28
+    },
+    {
+      "id": 307716773,
+      "relief": 2.28
+    },
+    {
+      "id": 337386767,
+      "relief": 2.28
+    },
+    {
+      "id": 358379900,
+      "relief": 2.28
+    },
+    {
+      "id": 310226330,
+      "relief": 2.27
+    },
+    {
+      "id": 337390133,
+      "relief": 2.27
+    },
+    {
+      "id": 308038936,
+      "relief": 2.26
+    },
+    {
+      "id": 358097716,
+      "relief": 2.26
+    },
+    {
+      "id": 363445867,
+      "relief": 2.26
+    },
+    {
+      "id": 307716767,
+      "relief": 2.25
+    },
+    {
+      "id": 307716776,
+      "relief": 2.25
+    },
+    {
+      "id": 363445833,
+      "relief": 2.25
     },
     {
       "id": 294795259,
       "relief": 2.24
     },
     {
+      "id": 307716766,
+      "relief": 2.23
+    },
+    {
+      "id": 337375024,
+      "relief": 2.22
+    },
+    {
       "id": 302587175,
       "relief": 2.22
+    },
+    {
+      "id": 363446246,
+      "relief": 2.21
+    },
+    {
+      "id": 363446355,
+      "relief": 2.21
+    },
+    {
+      "id": 358097033,
+      "relief": 2.2
+    },
+    {
+      "id": 180357082,
+      "relief": 2.19
+    },
+    {
+      "id": 308039065,
+      "relief": 2.19
+    },
+    {
+      "id": 363446268,
+      "relief": 2.19
+    },
+    {
+      "id": 174460904,
+      "relief": 2.18
+    },
+    {
+      "id": 308038948,
+      "relief": 2.18
+    },
+    {
+      "id": 337375009,
+      "relief": 2.18
+    },
+    {
+      "id": 307716755,
+      "relief": 2.17
+    },
+    {
+      "id": 363446243,
+      "relief": 2.16
+    },
+    {
+      "id": 160724863,
+      "relief": 2.15
+    },
+    {
+      "id": 308038942,
+      "relief": 2.15
+    },
+    {
+      "id": 310226325,
+      "relief": 2.15
+    },
+    {
+      "id": 363446294,
+      "relief": 2.15
+    },
+    {
+      "id": 363446332,
+      "relief": 2.15
     },
     {
       "id": 307999073,
       "relief": 2.15
     },
     {
+      "id": 338453443,
+      "relief": 2.14
+    },
+    {
+      "id": 215206524,
+      "relief": 2.14
+    },
+    {
+      "id": 82739237,
+      "relief": 2.12
+    },
+    {
+      "id": 165408564,
+      "relief": 2.12
+    },
+    {
+      "id": 310351473,
+      "relief": 2.12
+    },
+    {
+      "id": 310351561,
+      "relief": 2.12
+    },
+    {
       "id": 294795258,
       "relief": 2.12
     },
     {
+      "id": 307716756,
+      "relief": 2.1
+    },
+    {
+      "id": 363446363,
+      "relief": 2.1
+    },
+    {
+      "id": 310226329,
+      "relief": 2.09
+    },
+    {
       "id": 302741293,
       "relief": 2.09
+    },
+    {
+      "id": 310226324,
+      "relief": 2.08
+    },
+    {
+      "id": 310351560,
+      "relief": 2.08
+    },
+    {
+      "id": 363446304,
+      "relief": 2.08
+    },
+    {
+      "id": 168868094,
+      "relief": 2.07
+    },
+    {
+      "id": 363446010,
+      "relief": 2.07
+    },
+    {
+      "id": 363448414,
+      "relief": 2.07
+    },
+    {
+      "id": 363448473,
+      "relief": 2.07
     },
     {
       "id": -120750700,
@@ -312,8 +1143,69 @@
       "relief": 2.06
     },
     {
+      "id": 268846215,
+      "relief": 2.06
+    },
+    {
+      "id": 440353287,
+      "name": "Cascina Pantaloncino",
+      "relief": 2.06
+    },
+    {
+      "id": 310226327,
+      "relief": 2.05
+    },
+    {
+      "id": 363445920,
+      "relief": 2.05
+    },
+    {
+      "id": 363446224,
+      "relief": 2.05
+    },
+    {
+      "id": 168976490,
+      "relief": 2.04
+    },
+    {
+      "id": 337375008,
+      "relief": 2.04
+    },
+    {
+      "id": 337390129,
+      "relief": 2.04
+    },
+    {
+      "id": 245064915,
+      "relief": 2.04
+    },
+    {
+      "id": 308039043,
+      "relief": 2.03
+    },
+    {
+      "id": 310226323,
+      "relief": 2.03
+    },
+    {
       "id": 307999077,
       "relief": 2.03
+    },
+    {
+      "id": 268846213,
+      "relief": 2.02
+    },
+    {
+      "id": 310230999,
+      "relief": 2.02
+    },
+    {
+      "id": 337374973,
+      "relief": 2.02
+    },
+    {
+      "id": 363446221,
+      "relief": 2.01
     }
   ]
 }

@@ -38,6 +38,7 @@ export interface Area {
   kind: "green" | "square" | "water";
 }
 export interface City {
+  streetDetails?: import("./streetDetails").StreetDetails;
   terrain?: Terrain;
   name: string;
   real: boolean;

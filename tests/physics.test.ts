@@ -150,3 +150,16 @@ test('zero or invalid time steps leave the entire vehicle unchanged', () => {
   for (const dt of [0, -1, NaN, Infinity]) stepVehicle(s, { ...emptyControls(), left: true }, dt, openRoad);
   assert.deepEqual(s, before);
 });
+
+test('service braking reduces actual travel speed while steering in either direction', () => {
+  const open = {...city, buildings: [], bounds: [-2000,-2000,2000,2000] as [number,number,number,number]};
+  for (const direction of ['left','right'] as const) {
+    const s = createVehicle({x:0,z:0,yaw:0});
+    s.speed=25; s.vz=-25;
+    for(let i=0;i<120;i++) stepVehicle(s,{...emptyControls(),brake:true,[direction]:true},1/120,open);
+    assert.ok(Math.hypot(s.vx,s.vz)<19, 'actual velocity must decrease, not just displayed speed');
+    assert.ok(direction==='left' ? s.x < -4 : s.x > 4, 'trajectory must turn while braking');
+    assert.ok(Math.abs(s.yaw)>0.5);
+    assert.ok(!s.collision);
+  }
+});

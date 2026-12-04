@@ -1,3 +1,6 @@
+import { daylight } from './daylight';
+import { createStreetFurniture } from '../world/streetFurniture';
+import { SpotLight } from '@babylonjs/core/Lights/spotLight';
 import { Scene } from '@babylonjs/core/scene';
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
@@ -52,6 +55,12 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   sun.diffuse = Color3.FromHexString('#fff0d6');
   sun.intensity = 1.8;
   createCityWorld(scene, initial.city);
+  const street = createStreetFurniture(scene, initial.city);
+  const headlights=new SpotLight('headlights',Vector3.Zero(),new Vector3(0,-0.08,-1),0.9,2,scene);
+  headlights.diffuse=Color3.FromHexString('#f0f3ff');headlights.range=65;headlights.intensity=0;
+  for(const surface of scene.materials) {
+    if('maxSimultaneousLights' in surface) surface.maxSimultaneousLights=6;
+  }
 
   const { car, brake, wheels } = createMercedesA45(scene);
 
@@ -77,6 +86,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   // A city-wide view needs more depth precision than the close driving camera:
   // keep asphalt (6 cm above terrain) from flickering against the ground.
   overview.minZ = 5;
+  overview.maxZ = Math.max(6000, extent * 5);
   // Two local cascades instead of shadow maps covering the entire city.
   // Unsupported renderers retain the same materials and lighting without CSM.
   scene.activeCamera = chase;
@@ -113,10 +123,12 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   scene.onAfterRenderObservable.add(() => {
     if (!materialsFrozen && scene.isReady()) {
       // Stop lights change every frame and must keep their material mutable.
-      for (const surface of scene.materials) if (surface !== brake) surface.freeze();
+      for (const surface of scene.materials) if (surface !== brake && !street.mutable.some(m=>m===surface)) surface.freeze();
       materialsFrozen = true;
     }
   });
+  let lastSunUpdate = -Infinity;
+  let night = 0;
   function update(props: GameProps, delta: number) {
     const { vehicle, city, paused, cameraMode, cameraDistance } = props;
     if (cameraMode !== previousMode) {
@@ -124,7 +136,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
       scene.activeCamera = cameraMode === 3 ? overview : chase;
       scene.shadowsEnabled = cameraMode !== 3;
       scene.fogStart = cameraMode === 3 ? 1800 : 300;
-      scene.fogEnd = cameraMode === 3 ? 5000 : 1250;
+      scene.fogEnd = cameraMode === 3 ? Math.max(5000, extent * 4) : 1250;
       if (cameraMode === 3) {
         const distance = extent * Math.max(1, engine.getRenderHeight() / engine.getRenderWidth());
         overview.setTarget(center.clone());
@@ -146,6 +158,23 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     const pose = motion.advance(vehicle, delta, paused || cameraMode === 3, () => {
       stepVehicle(vehicle, controls, FIXED_STEP, city);
     });
+    const now = new Date();
+    if(Math.abs(now.getTime()-lastSunUpdate)>=1000) {
+      lastSunUpdate=now.getTime();
+      const light=daylight(now,city.origin[1],city.origin[0]);
+      night=light.night;
+      sun.direction.set(...light.direction);
+      sun.intensity=1.8*light.sun;
+      sun.diffuse=Color3.Lerp(Color3.FromHexString('#ffad69'),Color3.FromHexString('#fff0d6'),Math.max(0,Math.min(1,light.altitude/25)));
+      ambient.intensity=0.20+0.45*light.day;
+      const sky=Color3.Lerp(Color3.FromHexString('#080f20'),Color3.FromHexString('#c8dae9'),light.day);
+      scene.clearColor=new Color4(sky.r,sky.g,sky.b,1);scene.fogColor=sky;
+    }
+    scene.shadowsEnabled=cameraMode!==3 && night<0.99;
+    street.update(now,night,cameraMode===3?overview.target:new Vector3(pose.x,pose.y,pose.z));
+    headlights.position.set(pose.x-Math.sin(pose.yaw)*1.8,pose.y+0.75,pose.z-Math.cos(pose.yaw)*1.8);
+    headlights.direction.set(-Math.sin(pose.yaw),-0.10,-Math.cos(pose.yaw));
+    headlights.intensity=cameraMode===3?0:night*4;
     car.position.set(pose.x, pose.y, pose.z);
     car.rotation.set(pose.pitch, pose.yaw, pose.roll);
     for (const { pivot, tire, front } of wheels) {
