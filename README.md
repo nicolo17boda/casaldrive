@@ -192,13 +192,13 @@ e risorse 3D. Non implica un miglioramento FPS misurato.
 | [Three.js + Rapier](https://threejs.org/manual/pages/physics.html) | Alternativa valida e flessibile; richiede comporre i sistemi del gioco. Rapier è un motore fisico, non un renderer. |
 | [Phaser](https://phaser.io/oss/docs/phaser/getting-started/what-is-phaser) | Orientato al 2D; non adatto come base principale di questa città 3D. |
 
-Babylon gestisce effettivamente rendering WebGL, materiali, luci, nebbia, auto,
+Babylon gestisce effettivamente rendering WebGPU/WebGL, materiali, luci, nebbia, auto,
 camere di guida e camera orbitale. React gestisce menu e HUD. La triangolazione
 OSM già verificata usa ancora le utility geometriche di Three.js: i buffer vengono
 copiati una volta in mesh Babylon, conservando cortili, colori e scala metrica.
 React Three Fiber e drei sono stati rimossi.
 
-La fisica arcade a 120 Hz e le collisioni esistenti restano attive. Havok, WebGPU,
+La fisica arcade a 120 Hz e le collisioni esistenti restano attive. Havok,
 sospensioni e rigid body non sono abilitati da questa migrazione. Non sono
 richiesti CDN o servizi esterni durante il gioco; la build funziona con Go Live.
 
@@ -459,3 +459,21 @@ Ripristinati nove segmenti di ponte prima esclusi dall'importazione (cinque
 stradali), mantenendo coordinate e collegamenti OSM: 1.214 tratti totali.
 I ponti hanno bordi in cemento e carreggiata continua sopra l'acqua, sul piano
 orizzontale della simulazione; quote, rampe e sottopassi non sono simulati.
+
+
+## Aggiornamento grafica e superfici — 6 dicembre 2026
+
+Babylon.js aggiornato a **9.38.1**, con WebGPU e fallback automatico WebGL.
+Preparazione asincrona della scena, primo frame completo e pulizia dei tentativi
+falliti; `?renderer=webgl` forza il backend di compatibilità.
+[Scelta del motore e verifiche](docs/graphics-engine.md).
+
+1.772 tag di superficie OSM e 124 aree di parcheggio ora guidano i materiali:
+asfalto, masselli, pietra, ghiaia, terra, erba, cemento e legno. Texture locali
+con scala coerente fra strade e piazze; niente strisce di corsia stimate sullo
+sterrato. [Metodo e fallback](docs/map-method.md). Modello e fisica dell'auto
+restano quelli approvati.
+
+Verifica attuale: **107 test passati**, build riuscita e confronto visivo Chrome
+WebGPU/WebGL a luce fissa. Guida, reset e pausa provati nell'app. Nessuna misura
+comparativa FPS; rimane l'avviso Vite sulle dimensioni dei bundle.

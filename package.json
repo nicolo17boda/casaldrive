@@ -17,7 +17,8 @@
     "osm:buildings": "node --import tsx scripts/osm/buildings.ts",
     "map:audit": "node --import tsx scripts/mapAudit.ts",
     "benchmark:roofs": "node --import tsx scripts/benchmarkRoofs.ts",
-    "benchmark:streets": "node --import tsx scripts/benchmarkStreets.ts"
+    "benchmark:streets": "node --import tsx scripts/benchmarkStreets.ts",
+    "osm:surfaces": "node --import tsx scripts/osm/surfaces.ts"
   },
   "dependencies": {
     "@babylonjs/core": "9.38.1",

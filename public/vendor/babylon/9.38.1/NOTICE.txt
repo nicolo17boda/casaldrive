@@ -1,0 +1,15 @@
+Optional WebGPU shader translators from the Babylon.js 9.38.1 versioned CDN.
+Exact download URLs, byte lengths and SHA-256 hashes: provenance.json.
+
+Babylon.js: https://github.com/BabylonJS/Babylon.js
+Apache-2.0 license: babylon-LICENSE.txt.
+
+glslang: https://github.com/BabylonJS/glslang
+Upstream multi-license notices: glslang-LICENSE.txt.
+
+twgsl: https://github.com/BabylonJS/twgsl
+Wrapper around Tint/Dawn: https://dawn.googlesource.com/dawn
+Dawn BSD license: dawn-LICENSE.txt.
+These notices identify upstream components; the CDN manifest does not supply
+exact source revisions for the prebuilt translators. The repository wrapper
+has no separate root license file at the time of this attribution review.

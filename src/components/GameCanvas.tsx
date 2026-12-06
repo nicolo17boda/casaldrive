@@ -70,7 +70,8 @@ export default function GameCanvas(props: GameProps) {
             await waitForRenderer(scene.scene.whenReadyAsync(true), signal);
             // Prepare and submit a complete frame before accepting this backend.
             scene.update(latest.current, 0);
-            scene.scene.render();
+            graphics.engine.beginFrame();
+            try { scene.scene.render(); } finally { graphics.engine.endFrame(); }
             const readyGame = scene;
             return { graphics, game: readyGame, dispose: () => { readyGame.dispose(); graphics.dispose(); } };
           } catch (error) {

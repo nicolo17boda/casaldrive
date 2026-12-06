@@ -76,6 +76,7 @@ export function convert(
         points,
         ...roadWidth(t),
         highway: t.highway,
+        ...(t.surface ? { surface: t.surface } : {}),
         drivable,
         ...(t.bridge && t.bridge !== "no" ? { bridge: true } : {}),
       });
@@ -90,6 +91,8 @@ export function convert(
         t.amenity === "parking" || t.place === "square")
     ) {
       city.areas.push({
+        ...(t.surface ? { surface: t.surface } : {}),
+        ...(t.amenity === 'parking' ? { parking: true } : {}),
         id: e.id,
         points,
         holes: e.holes?.map(ring => ring.map(p => project(p.lon, p.lat))),

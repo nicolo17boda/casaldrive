@@ -12,6 +12,7 @@ export interface Terrain {
   source: string;
 }
 export interface Road {
+  surface?: string;
   id: number;
   name: string;
   points: Point[];
@@ -33,6 +34,8 @@ export interface Building {
   height: number;
 }
 export interface Area {
+  surface?: string;
+  parking?: boolean;
   name?: string;
   holes?: Point[][];
   id: number;

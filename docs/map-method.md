@@ -110,3 +110,25 @@ usano i nodi inclusi, con spostamento schematico sul lato di approccio.
 La temporizzazione semaforica preesistente resta illustrativa. Le superfici
 alzate non cambiano la fisica dell'auto approvata; ponti e sottopassi richiedono
 ancora quote di carreggiata indipendenti e un campionatore condiviso.
+
+## Superfici da OSM — 6 dicembre 2026
+
+Sono conservati 1.772 tag `surface` originali su strade e aree, oltre all'identità
+di 124 poligoni di parcheggio. `npm run osm:surfaces` riproduce l'aggiornamento
+dal GeoJSON locale senza cambiare coordinate, accesso, altezze o spawn. Anche
+le nuove importazioni conservano questi attributi.
+
+Otto famiglie visive condividono materiali e texture: asfalto, masselli, pietra,
+ghiaia, terra, erba, cemento e legno. Per esempio `sett` usa pietra, `fine_gravel`
+usa ghiaia e `concrete:plates` cemento. Il tag originale resta disponibile:
+la famiglia non implica una misura di colore, formato delle pietre o usura.
+Per dati mancanti/non riconosciuti: strada carrabile e parcheggio → asfalto;
+`path`, `track`, `bridleway` → terra; altri percorsi e piazze → masselli.
+Questi fallback sono stime, incluso `paved` che non identifica il materiale.
+
+Le texture sono deterministiche, locali, con ripetizione di quattro metri e
+filtraggio mipmap/anisotropico. Le UV delle piazze usano la stessa scala delle
+strade; la cache della scena condivide texture e materiali. Terra, ghiaia,
+erba e legno non ricevono separatori di corsia stimati. Gli attraversamenti
+esplicitamente mappati restano conservati. La fisica dell'auto non cambia con
+il materiale: non sono ancora modellati attrito, solchi o vibrazioni differenziati.

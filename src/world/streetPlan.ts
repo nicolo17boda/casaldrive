@@ -2,6 +2,7 @@ import type { City, Point, Road } from '../geo/types';
 import { metres } from '../geo/roadWidths';
 import { buildingIndex } from '../game/spatialIndex';
 import { collides } from '../game/physics';
+import { roadSurface, paintableSurface } from '../geo/surfaces';
 export interface Strip {
   point: Point; tx: number; tz: number; length: number; width: number;
   kind?: 'lane'|'crossing'|'stop'|'yield';
@@ -67,7 +68,7 @@ export function streetPlan(city: City): StreetPlan {
     const t=tags[s.road.id]??{};
     const explicitLanes=/^[1-8]$/.test(t.lanes??'')?Number(t.lanes):undefined;
     const lanes=explicitLanes??(oneWay(t)?1:2);
-    const marked=t.lane_markings!=='no' && lanes>1 && s.road.width/lanes>=2.4 &&
+    const marked=paintableSurface(roadSurface(city,s.road)) && t.lane_markings!=='no' && lanes>1 && s.road.width/lanes>=2.4 &&
       (t.lane_markings==='yes' || ['primary','secondary','tertiary','residential','unclassified','trunk','motorway','primary_link','secondary_link','motorway_link','trunk_link'].includes(s.road.highway??''));
     const roadCrossings=crossings.get(s.road.id)??[];
     if(marked) for(let lane=1;lane<lanes;lane++) {

@@ -9,8 +9,8 @@ import { ShapeGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingChunks, shape } from './geometry';
 import { roadsGeometry } from './roadsGeometry';
-import { asphaltTextures } from './asphalt';
-import { pavingTexture } from './paving';
+import { surfaceMaterials } from './surfaceMaterials';
+import { roadSurface, surfaceKind, type SurfaceKind } from '../geo/surfaces';
 import type { City } from '../geo/types';
 import { conformToTerrain, terrainGeometry } from './terrainGeometry';
 
@@ -71,21 +71,22 @@ export function createCityWorld(scene: Scene, city: City) {
   const areaMaterials = {
     green: material(scene, 'green', '#7f9569'),
     water: material(scene, 'water', '#83a6ad'),
-    paved: material(scene, 'paved', '#bbb4a3'),
   };
-  const paving=pavingTexture(scene,'paving');
-  areaMaterials.paved.diffuseTexture=paving;
-  const areaBatches = new Map<string, { kind: City['areas'][number]['kind']; parts: BufferGeometry[] }>();
+  const getSurface=surfaceMaterials(scene);
+  const areaBatches = new Map<string, { kind: 'green'|'water'|SurfaceKind; parts: BufferGeometry[] }>();
   for (const area of city.areas) {
     let geometry: BufferGeometry = new ShapeGeometry(shape(area.points, area.holes));
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, 0.025, 0);
+    const positions=geometry.getAttribute('position'),uv=geometry.getAttribute('uv');
+    for(let i=0;i<positions.count;i++)uv.setXY(i,positions.getX(i)/4,positions.getZ(i)/4);
     geometry = conformToTerrain(geometry, city, 0.025);
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox!;
     // Same 200 m grid as buildings; retain useful frustum culling when driving.
-    const key = `${area.kind}-${Math.floor((bounds.min.x + bounds.max.x) / 400)},${Math.floor((bounds.min.z + bounds.max.z) / 400)}`;
-    const batch = areaBatches.get(key) ?? { kind: area.kind, parts: [] };
+    const kind=area.kind==='square'?surfaceKind(area.surface,area.parking?'asphalt':'paving'):area.kind;
+    const key = `${kind}-${Math.floor((bounds.min.x + bounds.max.x) / 400)},${Math.floor((bounds.min.z + bounds.max.z) / 400)}`;
+    const batch = areaBatches.get(key) ?? { kind, parts: [] };
     batch.parts.push(geometry);
     areaBatches.set(key, batch);
   }
@@ -94,7 +95,7 @@ export function createCityWorld(scene: Scene, city: City) {
     parts.forEach(part => part.dispose());
     const mesh = geometryMesh(scene, `areas-${key}`, merged);
     mesh.material = kind === 'green' ? areaMaterials.green
-      : kind === 'water' ? areaMaterials.water : areaMaterials.paved;
+      : kind === 'water' ? areaMaterials.water : getSurface(kind);
   }
   // Concrete shoulders make source-backed bridge decks visible over water.
   const bridgeCity = { ...city, roads: city.roads.filter(r => r.bridge).map(r => ({...r, width:r.width+1, drivable:true})) };
@@ -103,19 +104,15 @@ export function createCityWorld(scene: Scene, city: City) {
     deck.translate(0, -0.015, 0);
     geometryMesh(scene, 'bridge-decks', deck).material = material(scene, 'bridge-concrete', '#acb3b5');
   }
-  for (const drivable of [false, true]) {
-    const mesh = geometryMesh(scene, drivable ? 'roads' : 'paths', roadsGeometry(city, drivable));
-    const surface = material(scene, `${mesh.name}-material`, drivable ? '#494c50' : '#d1c9b8');
-    if (drivable) {
-      const textures = asphaltTextures(scene);
-      surface.diffuseTexture = textures.diffuse;
-      surface.bumpTexture = textures.normal;
-      surface.specularColor.set(0.025, 0.025, 0.025);
-      surface.specularPower = 48;
-    }
-    if (!drivable) surface.diffuseTexture = paving;
-    surface.backFaceCulling = false;
-    mesh.material = surface;
+  const roadBatches=new Map<SurfaceKind,City['roads']>();
+  for(const road of city.roads) {
+    const kind=roadSurface(city,road),batch=roadBatches.get(kind)??[];
+    batch.push(road);roadBatches.set(kind,batch);
+  }
+  for(const [kind,roads] of roadBatches) {
+    // Rendering classification does not alter drivable flags or vehicle physics.
+    const subset={...city,roads:roads.map(road=>({...road,drivable:true}))};
+    geometryMesh(scene,`roads-${kind}`,roadsGeometry(subset,true)).material=getSurface(kind);
   }
   const buildings = material(scene, 'buildings-material', '#ffffff');
   for (const { key, geometry } of buildingChunks(city.buildings, city)) {
