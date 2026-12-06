@@ -10,6 +10,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { buildingChunks, shape } from './geometry';
 import { roadsGeometry } from './roadsGeometry';
 import { asphaltTextures } from './asphalt';
+import { pavingTexture } from './paving';
 import type { City } from '../geo/types';
 import { conformToTerrain, terrainGeometry } from './terrainGeometry';
 
@@ -72,6 +73,8 @@ export function createCityWorld(scene: Scene, city: City) {
     water: material(scene, 'water', '#83a6ad'),
     paved: material(scene, 'paved', '#bbb4a3'),
   };
+  const paving=pavingTexture(scene,'paving');
+  areaMaterials.paved.diffuseTexture=paving;
   const areaBatches = new Map<string, { kind: City['areas'][number]['kind']; parts: BufferGeometry[] }>();
   for (const area of city.areas) {
     let geometry: BufferGeometry = new ShapeGeometry(shape(area.points, area.holes));
@@ -102,7 +105,7 @@ export function createCityWorld(scene: Scene, city: City) {
   }
   for (const drivable of [false, true]) {
     const mesh = geometryMesh(scene, drivable ? 'roads' : 'paths', roadsGeometry(city, drivable));
-    const surface = material(scene, `${mesh.name}-material`, drivable ? '#303238' : '#bcb5a5');
+    const surface = material(scene, `${mesh.name}-material`, drivable ? '#494c50' : '#d1c9b8');
     if (drivable) {
       const textures = asphaltTextures(scene);
       surface.diffuseTexture = textures.diffuse;
@@ -110,6 +113,7 @@ export function createCityWorld(scene: Scene, city: City) {
       surface.specularColor.set(0.025, 0.025, 0.025);
       surface.specularPower = 48;
     }
+    if (!drivable) surface.diffuseTexture = paving;
     surface.backFaceCulling = false;
     mesh.material = surface;
   }

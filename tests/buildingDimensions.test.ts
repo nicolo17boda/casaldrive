@@ -14,3 +14,14 @@ test('small utility buildings do not inherit residential height', () => {
   assert.equal(buildingDimensions({building:'industrial'}).height,6.2);
   assert.equal(buildingDimensions({building:'garage',height:'6'}).height,6);
 });
+
+test('roof metadata distinguishes source height from estimates and preserves total height', () => {
+  const measured=buildingDimensions({height:'12','roof:shape':'gabled','roof:height':'3','roof:orientation':'across'});
+  assert.equal(measured.height,12);
+  assert.deepEqual(measured.roof,{shape:'gabled',height:3,heightSource:'roof:height',orientation:'across'});
+  assert.equal(buildingDimensions({'roof:shape':'hipped'}).roof?.heightSource,'estimated');
+  assert.equal(buildingDimensions({'roof:shape':'flat'}).roof?.height,0);
+  assert.equal(buildingDimensions({'roof:shape':'dome'}).roof,undefined);
+  assert.equal(buildingDimensions({}).roof,undefined);
+  assert.equal(buildingDimensions({'roof:shape':'gabled','roof:direction':'90'}).roof,undefined);
+});

@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, CircleGeometry, PlaneGeometry, Float32BufferAttribute } from 'three';
+import { BoxGeometry, BufferGeometry, CylinderGeometry, CircleGeometry, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Scene } from '@babylonjs/core/scene';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
@@ -7,14 +7,16 @@ import { SpotLight } from '@babylonjs/core/Lights/spotLight';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { City } from '../geo/types';
 import { terrainHeight } from '../geo/terrain';
-import { conformToTerrain } from './terrainGeometry';
+import { stripGeometry, kerbGeometry } from './streetGeometry';
+import { pavingTexture } from './paving';
 import { geometryMesh, material } from './babylonWorld';
-import { streetPlan, type Strip } from './streetPlan';
+import { streetPlan } from './streetPlan';
 
 export function createStreetFurniture(scene: Scene, city: City) {
   const plan=streetPlan(city);
   const surfaces={
-    paint:material(scene,'road-paint','#eee9d9'), sidewalk:material(scene,'sidewalk','#a9a69e'),
+    paint:material(scene,'road-paint','#eee9d9'), sidewalk:material(scene,'sidewalk','#d1cec6'),
+    kerb:material(scene,'kerb','#c9c7bc'), blue:material(scene,'sign-blue','#1767ac'),
     pole:material(scene,'street-poles','#525c60'), housing:material(scene,'signal-housing','#20282b'),
     red:material(scene,'sign-red','#ba2725'), white:material(scene,'sign-white','#f1eee1'),
     lamp:material(scene,'lamp-glass','#fff0cd'), text:material(scene,'stop-text','#ffffff'),
@@ -23,6 +25,11 @@ export function createStreetFurniture(scene: Scene, city: City) {
   };
   for(const s of Object.values(surfaces))s.maxSimultaneousLights=6;
   surfaces.sidewalk.backFaceCulling=false;
+  surfaces.kerb.backFaceCulling=false;
+  surfaces.paint.diffuseTexture=pavingTexture(scene,'paint');
+  surfaces.sidewalk.diffuseTexture=pavingTexture(scene,'paving');
+  surfaces.kerb.diffuseTexture=pavingTexture(scene,'kerb');
+  surfaces.paint.specularColor.set(0.015,0.015,0.015);
   const mutable=[surfaces.lamp,surfaces.r0,surfaces.a0,surfaces.g0,surfaces.r1,surfaces.a1,surfaces.g1];
   if(typeof document!=='undefined') {
     const texture=new DynamicTexture('STOP lettering',{width:256,height:128},scene,false);
@@ -36,25 +43,11 @@ export function createStreetFurniture(scene: Scene, city: City) {
     const batch=batches.get(id)??{key,parts:[]};batch.parts.push(g.index?g.toNonIndexed():g);
     if(g.index)g.dispose();batches.set(id,batch);
   };
-  const strip=(s:Strip,offset:number)=>{
-    const {point:[x,z],tx,tz,length,width}=s;
-    const corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>[x+tx*a*length/2-tz*b*width/2,offset,z+tz*a*length/2+tx*b*width/2]);
-    const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>corners[i]),3));
-    g.setAttribute('uv',new Float32BufferAttribute([0,0,0,1,1,1,0,0,1,1,1,0],2));g.computeVertexNormals();
-    return conformToTerrain(g,city,offset);
-  };
-  for(const s of plan.markings)add('paint',strip(s,0.078),...s.point);
+  for(const s of plan.markings)add('paint',stripGeometry(s,city),...s.point);
   for(const s of plan.sidewalks) {
-    add('sidewalk',strip(s,0.20),...s.point);
-    // Raised kerb side faces; the 14 cm step is visual, not a rigid-body obstacle.
-    for(const side of [-1,1]) {
-      const x=s.point[0]-s.tz*side*s.width/2,z=s.point[1]+s.tx*side*s.width/2;
-      const a=[x-s.tx*s.length/2,z-s.tz*s.length/2],b=[x+s.tx*s.length/2,z+s.tz*s.length/2];
-      const ay=terrainHeight(city,...a as [number,number]),by=terrainHeight(city,...b as [number,number]);
-      const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute([
-        a[0],ay+0.06,a[1],b[0],by+0.06,b[1],b[0],by+0.20,b[1],a[0],ay+0.06,a[1],b[0],by+0.20,b[1],a[0],ay+0.20,a[1]],3));
-      g.setAttribute('uv',new Float32BufferAttribute([0,0,1,0,1,1,0,0,1,1,0,1],2));g.computeVertexNormals();add('sidewalk',g,x,z);
-    }
+    const top=stripGeometry(s,city,true);
+    add('kerb',kerbGeometry(s,city,top),...s.point);
+    add('sidewalk',top,...s.point);
   }
   const lamps:Vector3[]=[];
   for(const p of plan.props) {
@@ -63,7 +56,7 @@ export function createStreetFurniture(scene: Scene, city: City) {
       g.translate(lx,ly,lz);g.rotateY(angle);g.translate(x,y,z);add(key,g,x,z);
     };
     const height=p.kind==='lamp'?6.5:p.kind==='signal'?3.3:2.5;
-    put('pole',new CylinderGeometry(0.055,0.075,height,6),0,height/2);
+    put('pole',new CylinderGeometry(0.055,0.075,height,6),0,height/2,p.kind==='lamp'||p.kind==='signal'?0:-0.1);
     if(p.kind==='lamp') {
       put('pole',new BoxGeometry(1.3,0.09,0.09),-0.55,6.45);
       put('lamp',new BoxGeometry(0.65,0.12,0.3),-1.0,6.38);
@@ -74,11 +67,25 @@ export function createStreetFurniture(scene: Scene, city: City) {
       for(const [key,h] of [[`r${phase}`,3.38],[`a${phase}`,3.05],[`g${phase}`,2.72]] as [Key,number][])
         put(key,new CircleGeometry(0.115,10),0,h,0.132);
     } else if(p.kind==='stop') {
-      put('white',new CircleGeometry(0.44,8),0,2.4,0);
-      put('red',new CircleGeometry(0.40,8),0,2.4,0.006);
+      const octagon=(radius:number)=>{const g=new CircleGeometry(radius,8);g.rotateZ(Math.PI/8);return g;};
+      put('pole',new CylinderGeometry(0.44,0.44,0.04,8).rotateX(Math.PI/2).rotateZ(Math.PI/8),0,2.4,-0.025);
+      put('white',octagon(0.44),0,2.4,0);
+      put('red',octagon(0.40),0,2.4,0.006);
       if(typeof document!=='undefined')put('text',new PlaneGeometry(0.65,0.32),0,2.4,0.014);
+    } else if(p.kind==='crossing') {
+      put('pole',new BoxGeometry(0.72,0.72,0.045),0,2.45,-0.03);
+      put('blue',new PlaneGeometry(0.7,0.7),0,2.45,0);
+      const triangle=new CircleGeometry(0.35,3);triangle.rotateZ(Math.PI/2);
+      put('white',triangle,0,2.42,0.008);
+      // Compact walking-person silhouette, readable without remote icon assets.
+      put('housing',new CircleGeometry(0.035,8),0,2.53,0.018);
+      put('housing',new PlaneGeometry(0.035,0.12).rotateZ(-0.2),0,2.44,0.018);
+      put('housing',new PlaneGeometry(0.025,0.13).rotateZ(-0.6),-0.035,2.35,0.018);
+      put('housing',new PlaneGeometry(0.025,0.13).rotateZ(0.6),0.035,2.35,0.018);
+      put('housing',new PlaneGeometry(0.14,0.025).rotateZ(-0.4),0,2.46,0.018);
     } else {
-      const triangle=(radius:number)=>{const g=new CircleGeometry(radius,3);g.rotateZ(Math.PI/6);return g;};
+      const triangle=(radius:number)=>{const g=new CircleGeometry(radius,3);g.rotateZ(-Math.PI/2);return g;};
+      const back=triangle(0.5);back.rotateY(Math.PI);put('pole',back,0,2.4,-0.015);
       put('red',triangle(0.5),0,2.4);
       put('white',triangle(0.37),0,2.4,0.008);
     }

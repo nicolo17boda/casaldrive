@@ -1,0 +1,29 @@
+{
+  "babylon": "9.38.1",
+  "files": [
+    {
+      "file": "glslang/glslang.js",
+      "url": "https://cdn.babylonjs.com/v9.38.1/glslang/glslang.js",
+      "bytes": 16030,
+      "sha256": "c3a3c2a47284b16b60293fa08a5842fbe8689ac617edc857ab6cb8134a590db4"
+    },
+    {
+      "file": "glslang/glslang.wasm",
+      "url": "https://cdn.babylonjs.com/v9.38.1/glslang/glslang.wasm",
+      "bytes": 943680,
+      "sha256": "d79453e0803ebcdf3753c6b1d8d51543b52fed96f7f0d4aec94acd847e225169"
+    },
+    {
+      "file": "twgsl/twgsl.js",
+      "url": "https://cdn.babylonjs.com/v9.38.1/twgsl/twgsl.js",
+      "bytes": 74555,
+      "sha256": "b4f1f66263b801210f955f74aa71f1939be647ce0fd80ea5befd12a78499d5ff"
+    },
+    {
+      "file": "twgsl/twgsl.wasm",
+      "url": "https://cdn.babylonjs.com/v9.38.1/twgsl/twgsl.wasm",
+      "bytes": 1702916,
+      "sha256": "a434c2decdbb38caadf5f486d806384a1543554828c983c77922b2d92579914c"
+    }
+  ]
+}

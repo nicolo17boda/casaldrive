@@ -22,6 +22,8 @@ export interface Road {
   bridge?: boolean;
 }
 export interface Building {
+  roof?: { shape: 'flat' | 'gabled' | 'hipped'; height: number;
+    heightSource: 'roof:height' | 'estimated'; orientation: 'along' | 'across' };
   heightSource?: import("./buildingDimensions").HeightSource;
   buildingType?: string;
   name?: string;

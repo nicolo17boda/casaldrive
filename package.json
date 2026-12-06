@@ -15,10 +15,12 @@
     "osm:fetch": "node --import tsx scripts/osm/fetch.ts",
     "osm:widths": "node --import tsx scripts/osm/widths.ts",
     "osm:buildings": "node --import tsx scripts/osm/buildings.ts",
-    "map:audit": "node --import tsx scripts/mapAudit.ts"
+    "map:audit": "node --import tsx scripts/mapAudit.ts",
+    "benchmark:roofs": "node --import tsx scripts/benchmarkRoofs.ts",
+    "benchmark:streets": "node --import tsx scripts/benchmarkStreets.ts"
   },
   "dependencies": {
-    "@babylonjs/core": "^9.37.2",
+    "@babylonjs/core": "9.38.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "^0.177.0"

@@ -42,3 +42,43 @@ test('real city batches have finite bounds and substantially fewer building mesh
     geometry.dispose();
   }
 });
+
+for (const roofShape of ['gabled', 'hipped'] as const) {
+  test(`${roofShape} roof keeps ridge height, slopes, wall joins and courtyard opening`, () => {
+    const building = { id: 2, height: 12, points: [[0,0],[20,0],[20,10],[0,10]] as [number,number][],
+      roof: { shape: roofShape, height: 3, heightSource: 'roof:height' as const, orientation: 'along' as const } };
+    const chunks = buildingChunks([building]);
+    const geometry = chunks[0].geometry;
+    const material = new MeshBasicMaterial();
+    const mesh = new Mesh(geometry, material);
+    const roofAt = (x: number, z: number) => new Raycaster(new Vector3(x, 30, z), new Vector3(0,-1,0)).intersectObject(mesh)[0]?.point.y;
+    assert.ok(Math.abs(roofAt(10,5) - 12) < 1e-5);
+    assert.ok(Math.abs(roofAt(10,1) - 9.6) < 1e-5);
+    assert.ok(Math.abs(roofAt(1,5) - (roofShape === 'hipped' ? 9.6 : 12)) < 1e-5);
+    geometry.computeBoundingBox();
+    assert.ok(Math.abs(geometry.boundingBox!.min.y) < 1e-6);
+    assert.ok(Math.abs(geometry.boundingBox!.max.y - 12) < 1e-5);
+    const wall = new Raycaster(new Vector3(10,8,-2), new Vector3(0,0,1));
+    assert.ok(wall.intersectObject(mesh).length > 0);
+    for (const attr of Object.values(geometry.attributes)) for (const n of attr.array) assert.ok(Number.isFinite(n));
+    geometry.dispose();
+    const courtyard = buildingChunks([{...building, holes:[[[8,3],[12,3],[12,7],[8,7]]]}])[0].geometry;
+    const holeMesh = new Mesh(courtyard, material);
+    assert.equal(new Raycaster(new Vector3(10,30,5),new Vector3(0,-1,0)).intersectObject(holeMesh).length,0);
+    courtyard.dispose(); material.dispose();
+  });
+}
+
+test('across roof orientation rotates the ridge on translated, rotated footprints', () => {
+  const angle = 0.63;
+  const transform = (x:number,z:number):[number,number] => [900+x*Math.cos(angle)-z*Math.sin(angle),-700+x*Math.sin(angle)+z*Math.cos(angle)];
+  const geometry = buildingChunks([{id:3,height:12,points:[transform(0,0),transform(20,0),transform(20,10),transform(0,10)],
+    roof:{shape:'gabled',height:3,heightSource:'estimated',orientation:'across'}}])[0].geometry;
+  const material = new MeshBasicMaterial(), mesh = new Mesh(geometry,material);
+  for(const [x,z,height] of [[10,1,12],[2,5,9.6]]) {
+    const p=transform(x,z);
+    const hit=new Raycaster(new Vector3(p[0],30,p[1]),new Vector3(0,-1,0)).intersectObject(mesh)[0];
+    assert.ok(Math.abs(hit.point.y-height)<0.001);
+  }
+  geometry.dispose();material.dispose();
+});

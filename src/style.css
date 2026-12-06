@@ -485,3 +485,16 @@ footer {
   .city-summary strong { font-size: 28px; }
   .place-tag p { max-width: 280px; line-height: 1.6; }
 }
+
+.renderer-loading {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #172824;
+  color: #fff8df;
+  pointer-events: none;
+}

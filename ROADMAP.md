@@ -1,5 +1,58 @@
 # Missione e blocchi di sviluppo
 
+## Strade, materiali e marciapiedi — 6 dicembre 2026
+
+Asfalto con grana e variazioni irregolari, pavimentazione a lastre per percorsi
+pedonali e piazze, texture distinte per cordoli e vernice. Materiali procedurali
+locali, senza download; ripetizione metrica e filtro anisotropico.
+
+Segnaletica orizzontale continua attraverso i nodi OSM corti, separatori sulle
+strade a più corsie anche a senso unico, esclusione delle strisce longitudinali
+in prossimità delle zebre, linee d'arresto e triangoli di precedenza dai nodi
+mappati. Cartelli STOP ottagonali, precedenza con punta in basso e cartelli di
+attraversamento con pittogramma; pali dietro le targhe per mantenerle leggibili.
+Le posizioni dei nuovi cartelli di attraversamento sono stimate.
+
+Marciapiedi raccordati ai vertici delle strade, con controllo dell'intero pannello
+contro edifici e strade trasversali. Larghezza e quota leggono i tag disponibili;
+default illustrativo 1,6 m e cordolo a 14 cm sopra l'asfalto. Presso gli
+attraversamenti mappati la quota scende a 2 cm, con transizione di 1,8 m.
+Superfici e bordi seguono il DEM. Cordoli e rampe restano geometria visiva:
+non modificano il contatto ruota/terreno o introducono nuove collisioni.
+
+Controllo visivo in Chrome: città, breve guida e pausa; scena sintetica dedicata
+per texture, rampe, raccordi e cartelli. Disponibile con Vite in
+`/scripts/streetPreview.html`, esclusa dalla build di gioco.
+`npm run benchmark:streets` misura preparazione CPU e buffer della segnaletica
+sulla mappa completa; rapporto in
+[docs/benchmarks/2026-12-06-streets.json](docs/benchmarks/2026-12-06-streets.json).
+Verifica: 98 test superati, TypeScript e build completati, `dist/` aggiornata
+per Go Live. Resta l’avviso Vite preesistente sul bundle grande.
+Nessuna misura FPS o ricostruzione certificata della segnaletica reale.
+
+
+## Fedeltà della mappa — 6 dicembre 2026
+
+Priorità attuale: mappa e fedeltà della città; la macchina è approvata e resta
+invariata. Integrati i tag OSM dei tetti: 8 a due falde, 8 a padiglione e 2
+esplicitamente piatti. Le falde rispettano impronte, cortili e altezza complessiva;
+nessuna forma viene attribuita agli altri 5.344 edifici privi di tag supportati.
+La salita del tetto è stimata quando manca `roof:height` (tutti i 16 casi locali).
+L'asse segue l'inviluppo orientato dell'edificio e `roof:orientation`; sugli
+edifici complessi non equivale a una ricostruzione architettonica rilevata.
+
+`npm run benchmark:roofs` confronta la geometria con terreno prima/dopo:
+589 batch invariati, 128.256 → 128.764 triangoli (+0,40%), circa 67 kB in più
+prima della compattazione. Rapporto in
+[docs/benchmarks/2026-12-06-roofs.json](docs/benchmarks/2026-12-06-roofs.json).
+Verifica: 92 test superati e build TypeScript/Vite completata; `dist/` aggiornata
+per Go Live. Resta l’avviso Vite preesistente sul bundle grande.
+Nessuna misura FPS. La camera conserva il volume prudenziale fino all'altezza
+massima; le collisioni planari non cambiano. Verifica visiva nel browser ancora
+da eseguire. Prossimi incrementi: incroci e quote autonome di ponti/rampe,
+poi parti di edificio e punti di riferimento documentati.
+
+
 ## Piano di realismo in 7 fasi — 1 dicembre 2026
 
 **Aggiornamento su richiesta:** anticipata la fase 2 per implementare otto marce

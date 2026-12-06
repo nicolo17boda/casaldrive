@@ -13,11 +13,17 @@ export function asphaltPixels(size = 256) {
     height[i] = seed / 4294967296;
   }
   const at = (x: number, y: number) => height[((y + size) % size) * size + (x + size) % size];
+  const coarse=(x:number,y:number,scale:number)=>{
+    const gx=x/size*scale,gy=y/size*scale,ix=Math.floor(gx),iy=Math.floor(gy);
+    const hash=(a:number,b:number)=>{const n=(Math.imul((a+scale)%scale+11,374761393)^Math.imul((b+scale)%scale+31,668265263))>>>0;return ((n^(n>>>13))>>>0)/4294967296;};
+    const sx=(gx-ix)**2*(3-2*(gx-ix)),sy=(gy-iy)**2*(3-2*(gy-iy));
+    return (hash(ix,iy)*(1-sx)+hash(ix+1,iy)*sx)*(1-sy)+(hash(ix,iy+1)*(1-sx)+hash(ix+1,iy+1)*sx)*sy;
+  };
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const offset = (y * size + x) * 4;
     const grain = at(x, y);
-    const mottling = Math.sin(x / size * Math.PI * 8) * Math.cos(y / size * Math.PI * 6);
-    const value = Math.round(150 + grain * 36 + mottling * 5);
+    const mottling = (coarse(x,y,4)-0.5)*16+(coarse(x,y,16)-0.5)*9;
+    const value = Math.round(148 + grain * 36 + mottling);
     diffuse.set([value, value + 1, value + 2, 255], offset);
     const nx = (at(x - 1, y) - at(x + 1, y)) * 0.16;
     const ny = (at(x, y - 1) - at(x, y + 1)) * 0.16;

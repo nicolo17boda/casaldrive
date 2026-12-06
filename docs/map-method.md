@@ -66,3 +66,47 @@ Verifica: 79 test superati, controllo TypeScript e build Vite completati. Il tes
 della sosta in pendenza accetta anche lo zero IEEE con segno negativo, equivalente
 fisicamente a veicolo fermo. Resta l'avviso Vite sulla dimensione del bundle.
 La verifica visiva nel browser non è stata eseguita in questo incremento.
+
+
+## Tetti da tag OSM — 6 dicembre 2026
+
+L'importatore e `npm run osm:buildings` conservano forma, orientamento, salita
+e provenienza della salita. Implementati `gabled`, `hipped` e `flat`, secondo
+[roof:shape](https://wiki.openstreetmap.org/wiki/Key:roof:shape) e
+[roof:orientation](https://wiki.openstreetmap.org/wiki/Key:roof:orientation).
+`height` resta inclusiva del tetto: la gronda viene abbassata, non si aggiunge
+volume sopra l'altezza dichiarata. In assenza di `roof:height` si usa il 25%
+dell'altezza totale, con massimo 3 m, registrato come stima. Altezza del tetto
+incompatibile con quella totale, forme non supportate e `roof:direction`
+conservano il rendering piatto. Non si inventano tetti per edifici senza tag.
+
+Le falde sono piani sull'inviluppo rettangolare orientato dell'impronta. I
+triangoli sono ritagliati ai colmi e displuvi, conservando i buchi dei cortili
+anche su impronte concave. I tetti complessi richiedono ancora parti di edificio
+e linee di colmo rilevate. Colori e pendenze senza misura restano illustrativi.
+I test verificano quote con raggi verticali, orientamento su impronte ruotate,
+pareti, cortili, dati finiti e compatibilità dei batch della città completa.
+
+
+## Sezione stradale e segnaletica — 6 dicembre 2026
+
+Le quote sono relative al DEM: asfalto +6 cm, vernice +7,8 cm, marciapiede
++20 cm nel caso standard. Il DEM resta quello a 50 m: dettagli più fini non
+sono nuove misure altimetriche. `sidewalk:left/right:width`,
+`sidewalk:both:width`, `sidewalk:width` e `kerb:height` possono sostituire i
+default; per robustezza grafica sono limitati a 6 m e 30 cm. Il dataset attuale
+non contiene questi valori dimensionali. Le rampe presso i nodi di
+attraversamento sono illustrative, non un rilievo di accessibilità.
+
+La fase delle strisce è calcolata sulla lunghezza della polilinea. Il numero
+di corsie usa `lanes` quando presente; larghezze delle corsie uniformi, layout
+e orientamento dei controlli senza direzione esplicita restano approssimati.
+`lane_markings=no` sopprime i separatori. Non sono ancora implementate frecce
+di corsia, isole di traffico o unioni poligonali esatte degli incroci.
+
+I cartelli blu aggiunti alle zebre hanno `estimated:true`: la fonte attesta
+l'attraversamento, non la collocazione del palo. STOP, precedenza e semafori
+usano i nodi inclusi, con spostamento schematico sul lato di approccio.
+La temporizzazione semaforica preesistente resta illustrativa. Le superfici
+alzate non cambiano la fisica dell'auto approvata; ponti e sottopassi richiedono
+ancora quote di carreggiata indipendenti e un campionatore condiviso.

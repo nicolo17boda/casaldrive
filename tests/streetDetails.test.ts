@@ -47,7 +47,7 @@ test('street furniture and sidewalks avoid building interiors and crossing roads
   city.roads.push({id:2,name:'Cross',width:8,drivable:true,points:[[0,-80],[0,80]]});
   const plan=streetPlan(city);
   assert.ok(plan.sidewalks.every(m=>m.point[1]<0 || Math.abs(m.point[0])>70));
-  assert.ok(plan.sidewalks.every(m=>Math.abs(m.point[0])>6));
+  assert.ok(plan.sidewalks.every(m=>m.corners!.every(p=>Math.abs(p[0])>4)), 'the complete panel stays outside the crossing carriageway');
   assert.ok(!plan.props.some(p=>p.kind==='stop'), 'omit a sign whose roadside position is inside a building');
 });
 test('OSM detail extraction preserves nodes, with independent validation',()=>{
@@ -74,4 +74,45 @@ test('batched street objects have finite geometry, night lighting and independen
     assert.ok(red.emissiveColor.r>green.emissiveColor.g);
     assert.ok(scene.lights.every(l=>l.intensity===0));
   } finally {scene.dispose();engine.dispose();}
+});
+
+test('dash phase survives short OSM segments and supports mapped one-way multilane roads',()=>{
+  const city=fixture();city.streetDetails!.nodes=[];city.streetDetails!.roads[1]={lanes:'2',oneway:'yes'};
+  city.roads[0].points=[[-80,0],[-76,0],[-72,0],[-68,0],[-64,0],[-60,0]];
+  const split=streetPlan(city).markings;
+  assert.ok(split.length>0,'short segments must not lose all markings');
+  city.roads[0].points=[[-80,0],[-60,0]];
+  const whole=streetPlan(city).markings;
+  const coverage=(marks:typeof split,x:number)=>marks.some(m=>Math.abs(m.point[0]-x)<=m.length/2+1e-8);
+  for(let x=-80;x<=-60;x+=0.1)assert.equal(coverage(split,x),coverage(whole,x));
+  city.streetDetails!.roads[1].lane_markings='no';assert.equal(streetPlan(city).markings.length,0);
+});
+test('sidewalk joins share corners, honour width and kerb tags, and reach short-segment endpoints',()=>{
+  const city=fixture();city.streetDetails!.nodes=[];
+  city.streetDetails!.roads[1]={sidewalk:'right','sidewalk:right:width':'2.2','kerb:height':'0.10'};
+  city.roads[0].points=[[-20,0],[0,0],[12,8]];
+  const panels=streetPlan(city).sidewalks;
+  assert.ok(panels.length>0);
+  assert.ok(panels.every(p=>p.width===2.2&&p.kerbHeight===0.1));
+  for(let i=1;i<panels.length;i++) {
+    assert.ok(Math.hypot(...panels[i-1].corners![1].map((n,j)=>n-panels[i].corners![0][j]))<1e-8);
+    assert.ok(Math.hypot(...panels[i-1].corners![2].map((n,j)=>n-panels[i].corners![3][j]))<1e-8);
+  }
+});
+test('mapped stop and give-way produce approach-side markings, with reverse one-way support',()=>{
+  const city=fixture();city.streetDetails!.nodes=[{id:12,point:[0,0],tags:{highway:'stop',direction:'backward'}}];
+  let stop=streetPlan(city).markings.find(m=>m.kind==='stop')!;
+  assert.ok(stop.point[0]>0&&stop.point[1]<0);
+  assert.ok(stop.length<city.roads[0].width/2);
+  city.streetDetails!.roads[1]={oneway:'-1'};
+  stop=streetPlan(city).markings.find(m=>m.kind==='stop')!;
+  assert.equal(stop.point[1],0);assert.ok(stop.length>6);
+  city.streetDetails!.nodes[0].tags.highway='give_way';
+  const yields=streetPlan(city).markings.filter(m=>m.kind==='yield');
+  assert.ok(yields.length>5&&yields.every(m=>m.tx===-1));
+});
+test('crosswalks suppress nearby lane dashes and produce estimated roadside signs',()=>{
+  const city=fixture();const plan=streetPlan(city);
+  assert.ok(plan.markings.filter(m=>m.kind==='lane').every(m=>Math.abs(m.point[0])>6.5));
+  assert.equal(plan.props.filter(p=>p.kind==='crossing'&&p.estimated).length,2);
 });
