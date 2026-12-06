@@ -34,6 +34,7 @@ export default function App() {
   const [cameraMode, setCameraMode] = useState(3);
   const [cameraDistance, setCameraDistance] = useState(11);
   const [engineVolume, setEngineVolume] = useState(0.65);
+  const [dayNightEnabled, setDayNightEnabled] = useState(true);
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
     let active = true;
@@ -81,6 +82,7 @@ export default function App() {
           cameraMode={cameraMode}
           cameraDistance={cameraDistance}
           engineVolume={engineVolume}
+          dayNightEnabled={dayNightEnabled}
         />
         <HUD
           paused={paused}
@@ -142,6 +144,16 @@ export default function App() {
                 (document.activeElement as HTMLElement)?.blur();
               }}>Esplora dall’alto <span>◎</span></button>}
               <div className="settings">
+                <div>
+                  <button
+                    className="day-night-toggle"
+                    aria-pressed={dayNightEnabled}
+                    onClick={() => setDayNightEnabled(enabled => !enabled)}
+                  >
+                    Notte/giorno <span>{dayNightEnabled ? 'Attivo' : 'Disattivato'}</span>
+                  </button>
+                  <p>{dayNightEnabled ? 'Luce secondo l’orario reale.' : 'Illuminazione diurna fissa.'}</p>
+                </div>
                 <label>
                   Motore AMG A 45 S <span>{engineVolume === 0 ? 'Disattivato' : `${Math.round(engineVolume * 100)}%`}</span>
                   <input

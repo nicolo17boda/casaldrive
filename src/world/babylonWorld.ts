@@ -9,6 +9,8 @@ import { ShapeGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingChunks, shape } from './geometry';
 import { roadsGeometry } from './roadsGeometry';
+import { roadRelief } from '../geo/roadElevation';
+import { bumpGeometry, bridgeEdges } from './roadReliefGeometry';
 import { surfaceMaterials } from './surfaceMaterials';
 import { roadSurface, surfaceKind, type SurfaceKind } from '../geo/surfaces';
 import type { City } from '../geo/types';
@@ -113,6 +115,17 @@ export function createCityWorld(scene: Scene, city: City) {
     // Rendering classification does not alter drivable flags or vehicle physics.
     const subset={...city,roads:roads.map(road=>({...road,drivable:true}))};
     geometryMesh(scene,`roads-${kind}`,roadsGeometry(subset,true)).material=getSurface(kind);
+  }
+  for(const bump of roadRelief(city).bumps)
+    geometryMesh(scene,`bump-${bump.id}`,bumpGeometry(city,bump)).material=getSurface(roadSurface(city,bump.road));
+  const concrete=material(scene,'bridge-edges','#a4a6a2'),metal=material(scene,'bridge-railings','#81898a');
+  for(const road of roadRelief(city).bridges) {
+    const parts=bridgeEdges(city,road);
+    for(const [name,geometries,surface] of [['edge',parts.concrete,concrete],['rail',parts.metal,metal]] as const) {
+      if(!geometries.length)continue;
+      const merged=mergeGeometries(geometries,false)!;geometries.forEach(g=>g.dispose());
+      geometryMesh(scene,`bridge-${name}-${road.id}`,merged).material=surface;
+    }
   }
   const buildings = material(scene, 'buildings-material', '#ffffff');
   for (const { key, geometry } of buildingChunks(city.buildings, city)) {

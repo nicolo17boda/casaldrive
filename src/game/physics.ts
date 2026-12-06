@@ -4,7 +4,7 @@ import type { Building, City } from "../geo/types";
 import { buildingBounds } from './spatialIndex';
 import { A45S } from './vehicleSpecs';
 import { EngineModel } from './engineModel';
-import { terrainPose } from '../geo/terrain';
+import { drivingPose } from '../geo/roadElevation';
 export const TOP_SPEED_KMH = A45S.topSpeedKmh;
 // Arcade handling: independent steering grip keeps braking turns controllable.
 export const HANDLING = {
@@ -49,9 +49,9 @@ export const emptyControls = (): Controls => ({
   right: false,
   handbrake: false,
 });
-export const createVehicle = (spawn: City["spawn"], city: Pick<City, 'terrain'> = {}): VehicleState => ({
+export const createVehicle = (spawn: City["spawn"], city: Pick<City, 'terrain'> & Partial<Pick<City, 'roads'|'streetDetails'>> = {}): VehicleState => ({
   ...spawn,
-  ...terrainPose(city, spawn.x, spawn.z, spawn.yaw),
+  ...drivingPose(city, spawn.x, spawn.z, spawn.yaw),
   speed: 0,
   vx: 0,
   vz: 0,
@@ -104,7 +104,7 @@ export function stepVehicle(
   const steer = Number(c.left) - Number(c.right);
   s.steering += (steer - s.steering) * (1 - Math.exp(-16 * dt));
   const previousSpeed = s.speed;
-  const slope = terrainPose(city, s.x, s.z, s.yaw);
+  const slope = drivingPose(city, s.x, s.z, s.yaw, s.y);
   const gravity = -9.81 * Math.sin(slope.pitch);
   s.engine.update(s.speed, c, dt);
   const reversing = s.speed < -0.3 || (s.speed <= 0.3 && c.brake && !c.throttle);
@@ -160,7 +160,7 @@ export function stepVehicle(
   s.x = moved.x;
   s.z = moved.z;
   s.yaw = moved.yaw;
-  Object.assign(s, terrainPose(city, s.x, s.z, s.yaw));
+  Object.assign(s, drivingPose(city, s.x, s.z, s.yaw, s.y));
   s.collision = moved.collision;
   s.distance += moved.distance;
 }

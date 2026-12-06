@@ -21,9 +21,11 @@ import { A45S } from './vehicleSpecs';
 import { controls } from './input';
 import { cameraTravelFraction } from './cameraCollision';
 import type { City } from '../geo/types';
-import { terrainHeight, terrainPose } from '../geo/terrain';
+import { terrainHeight } from '../geo/terrain';
+import { drivingPose } from '../geo/roadElevation';
 
 export interface GameProps {
+  dayNightEnabled?: boolean;
   city: City;
   vehicle: VehicleState;
   paused: boolean;
@@ -109,7 +111,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   let previousMode = -1;
   let attached = false;
   let initialized = false;
-  Object.assign(initial.vehicle, terrainPose(initial.city, initial.vehicle.x, initial.vehicle.z, initial.vehicle.yaw));
+  Object.assign(initial.vehicle, drivingPose(initial.city, initial.vehicle.x, initial.vehicle.z, initial.vehicle.yaw, initial.vehicle.y));
   const motion = new MotionInterpolator(initial.vehicle);
   const desired = new Vector3();
   const target = new Vector3();
@@ -128,6 +130,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     }
   });
   let lastSunUpdate = -Infinity;
+  let previousDayNight: boolean | undefined;
   let night = 0;
   function update(props: GameProps, delta: number) {
     const { vehicle, city, paused, cameraMode, cameraDistance } = props;
@@ -159,9 +162,13 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
       stepVehicle(vehicle, controls, FIXED_STEP, city);
     });
     const now = new Date();
-    if(Math.abs(now.getTime()-lastSunUpdate)>=1000) {
+    const dayNightEnabled = props.dayNightEnabled ?? true;
+    if(dayNightEnabled !== previousDayNight || Math.abs(now.getTime()-lastSunUpdate)>=1000) {
+      if(dayNightEnabled !== previousDayNight) thawMaterials();
+      previousDayNight = dayNightEnabled;
       lastSunUpdate=now.getTime();
-      const light=daylight(now,city.origin[1],city.origin[0]);
+      const light=dayNightEnabled ? daylight(now,city.origin[1],city.origin[0])
+        : { direction: [-0.45,-0.82,-0.35] as [number,number,number], altitude:55, sun:1, day:1, night:0 };
       night=light.night;
       sun.direction.set(...light.direction);
       sun.intensity=1.8*light.sun;

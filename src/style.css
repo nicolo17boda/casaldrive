@@ -332,6 +332,22 @@ footer {
   border-top: 1px solid #ffffff19;
   padding-top: 8px;
 }
+.day-night-toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+  background: #ffffff0a;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.day-night-toggle span { color: #dbb598; }
+.day-night-toggle:hover { background: #ffffff18; }
+.day-night-toggle:focus-visible { outline: 2px solid #eda174; outline-offset: 3px; }
 .settings label {
   display: block;
   font-size: 11px;

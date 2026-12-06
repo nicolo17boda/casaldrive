@@ -1,9 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
 import type { City } from "../geo/types";
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { bridgeDeckGeometry } from './roadReliefGeometry';
 import { conformToTerrain } from './terrainGeometry';
 export function roadsGeometry(city: City, drivable: boolean) {
   const vertices: number[] = [];
+  const decks:BufferGeometry[]=[];
   for (const road of city.roads.filter((r) => r.drivable === drivable)) {
+    if(road.bridge){decks.push(bridgeDeckGeometry(city,road));continue;}
     const w = road.width / 2;
     for (let i = 1; i < road.points.length; i++) {
       const [x, z] = road.points[i - 1],
@@ -43,5 +47,8 @@ export function roadsGeometry(city: City, drivable: boolean) {
   }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
-  return conformToTerrain(g, city, 0.06);
+  const ground=conformToTerrain(g, city, 0.06);
+  if(!decks.length)return ground;
+  const parts=[...(ground.getAttribute("position").count?[ground]:[]),...decks];
+  const merged=mergeGeometries(parts,false)!;ground.dispose();decks.forEach(g=>g.dispose());return merged;
 }

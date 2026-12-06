@@ -110,3 +110,28 @@ test('Babylon real-city scene preserves driving, pause, overview, reset and disp
     engine.dispose();
   }
 });
+
+test('pause toggle switches immediately from real night to fixed day and back', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-06T00:00:00Z') });
+  const engine=new NullEngine();
+  const city:City={name:'light',real:false,origin:[8.45,45.13],bounds:[-100,-100,100,100],
+    spawn:{x:0,z:0,yaw:0},roads:[],buildings:[],areas:[]};
+  const props:GameProps={city,vehicle:createVehicle(city.spawn),paused:true,cameraMode:0,cameraDistance:11,engineVolume:0,dayNightEnabled:true};
+  const game=createGameScene(engine,props);
+  try {
+    game.update(props,0);
+    const sky=game.scene.clearColor.clone(),vehicle={...props.vehicle};
+    assert.equal(game.scene.getLightByName('sun')!.intensity,0);
+    assert.ok(game.scene.getLightByName('headlights')!.intensity>0);
+    props.dayNightEnabled=false;
+    game.update(props,0); // No clock advance: setting takes effect even while paused.
+    assert.equal(game.scene.getLightByName('sun')!.intensity,1.8);
+    assert.equal(game.scene.getLightByName('headlights')!.intensity,0);
+    assert.ok(game.scene.clearColor.r>sky.r);
+    props.dayNightEnabled=true;
+    game.update(props,0);
+    assert.equal(game.scene.getLightByName('sun')!.intensity,0);
+    assert.deepEqual(game.scene.clearColor,sky);
+    assert.deepEqual(props.vehicle,vehicle);
+  } finally { game.dispose();engine.dispose(); }
+});
