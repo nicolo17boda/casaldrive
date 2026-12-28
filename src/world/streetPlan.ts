@@ -24,7 +24,8 @@ export interface Strip {
 }
 export interface StreetProp { roundabout?: boolean; bridge?: Road; kind: 'lamp'|'signal'|'stop'|'yield'|'crossing'; point: Point; tx: number; tz: number; id: number; estimated: boolean; phase?: 0|1 }
 export interface ParkingBay { point:Point; tx:number; tz:number; roadId:number; parallel:boolean }
-export interface StreetPlan { parking?: ParkingBay[]; markings: Strip[]; sidewalks: Strip[]; props: StreetProp[] }
+export interface Crosswalk { id:number; point:Point; tx:number; tz:number; width:number; signal:boolean }
+export interface StreetPlan { crosswalks?:Crosswalk[]; parking?: ParkingBay[]; markings: Strip[]; sidewalks: Strip[]; props: StreetProp[] }
 interface Segment { road: Road; index: number; start: number; a: Point; b: Point; length: number; tx: number; tz: number }
 const oneWay = (t: Record<string,string>) => ['yes','1','-1','true'].includes(t.oneway) || (t.junction==='roundabout' && t.oneway!=='no');
 
@@ -223,7 +224,7 @@ export function streetPlan(city: City): StreetPlan {
       };
       for(let j=1;j<cuts.length;j++)panel(cuts[j-1],cuts[j]);
     }
-    if(t.lit==='yes' || (!bridge && urban && !t.lit && s.road.highway==='residential')) {
+    if(!s.road.tunnel && (t.lit==='yes' || (!bridge && urban && !t.lit && s.road.highway==='residential'))) {
       // Accumulated metres, independent of how finely the OSM way is sampled.
       const spacing=t.lit==='yes'?30:38;
       for(let d=12+Math.ceil((s.start-12)/spacing)*spacing-s.start;d<s.length;d+=spacing) {
@@ -252,6 +253,9 @@ export function streetPlan(city: City): StreetPlan {
     const bridge=s.road.bridge?s.road:undefined;
     const marked=node.tags.highway==='crossing' && node.tags.crossing!=='unmarked' && node.tags.crossing!=='no' && node.tags['crossing:markings']!=='no';
     if(marked) {
+      if(!bridge && !rings.has(s.road)) (plan.crosswalks??=[]).push({
+        id:node.id,point,tx:s.tx,tz:s.tz,width:s.road.width,signal:node.tags.crossing==='traffic_signals',
+      });
       for(let side=-s.road.width/2+0.6;side<s.road.width/2-0.3;side+=0.9)
         plan.markings.push({point:[point[0]-s.tz*side,point[1]+s.tx*side],tx:s.tx,tz:s.tz,length:2.8,width:0.45,kind:'crossing',bridge});
       if(node.tags.crossing!=='traffic_signals')for(const direction of [-1,1]) {

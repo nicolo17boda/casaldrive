@@ -56,3 +56,19 @@ road elevation; concrete shoulders distinguish them from water. Underground
 tunnels are still excluded. No speculative links across water were created.
 Street and square names come from the same OSM data; unnamed road classes are
 not displayed as place names. Labels appear in the 3D view, minimap and driving HUD.
+
+## Regional extension
+
+The game combines the existing central data with `region.json` and
+`region-terrain.json`. If the add-on is unavailable the central map and
+its original terrain remain usable. The extension has the same ODbL 1.0
+attribution as the central database. Source URLs and SHA-256 digests of the
+six map extracts are recorded in `region-provenance.json`. Terrain provenance
+and licensing are in `region-terrain-provenance.json` and `terrain-credits.txt`.
+
+To rebuild from these source files, save each OSM response as its manifest
+name followed by `.json` in one input directory. Run
+`node --import tsx scripts/osm/expand.ts INPUT_DIRECTORY` and
+`python3 scripts/prepareTerrain.py N45E008.hgt.gz --region`.
+New responses may differ from the original snapshots. Check the source
+dates and rerun the connectivity and relief tests after any refresh.

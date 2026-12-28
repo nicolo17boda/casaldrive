@@ -21,8 +21,14 @@ export interface Road {
   highway?: string;
   drivable: boolean;
   bridge?: boolean;
+  tunnel?: boolean;
+  approach?: boolean;
+  sides?: import('./bridgeSides').BridgeSide[];
+  sourceId?: number;
+  lift?: number[]; // metres above terrain at corresponding centreline vertices
 }
 export interface Building {
+  groundParts?: Building[]; // solid fragments below a mapped passage
   roof?: { shape: 'flat' | 'gabled' | 'hipped'; height: number;
     heightSource: 'roof:height' | 'estimated'; orientation: 'along' | 'across' };
   heightSource?: import("./buildingDimensions").HeightSource;
@@ -34,6 +40,7 @@ export interface Building {
   height: number;
 }
 export interface Area {
+  field?:string;
   vegetation?: 'park' | 'wood';
   surface?: string;
   parking?: boolean;
@@ -44,6 +51,7 @@ export interface Area {
   kind: "green" | "square" | "water";
 }
 export interface City {
+  places?:{name:string;point:Point}[];
   treeRows?: {id:number; points:Point[]}[];
   streetDetails?: import("./streetDetails").StreetDetails;
   terrain?: Terrain;

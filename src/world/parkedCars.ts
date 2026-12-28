@@ -4,7 +4,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { geometryMesh, material } from './babylonWorld';
-import type { Driver } from '../game/traffic';
+import { turnSignal, type Driver } from '../game/traffic';
 import { models, type ParkedCar } from './parkedPlan';
 
 type Tint=[number,number,number];
@@ -129,27 +129,44 @@ export function createMovingCars(scene:Scene,cars:Driver[]) {
   const {refresh}=fleet(scene,cars,true);
   if(!cars.length)return ()=>{};
   // Emissive lenses only, without four additional scene lights per vehicle.
-  const lenses=geometryMesh(scene,'traffic-lenses',new BoxGeometry(0.31,0.085,0.043));
+  const lenses=geometryMesh(scene,'traffic-lenses',new BoxGeometry(0.19,0.085,0.043));
   const bulbs=material(scene,'traffic-lights','#ffffff');
   bulbs.linkEmissiveWithDiffuse=true;
   bulbs.emissiveColor.set(0.9,0.9,0.9);
   lenses.material=bulbs;
   lenses.alwaysSelectAsActiveMesh=true;
-  const matrices=new Float32Array(cars.length*4*16),colors=new Float32Array(cars.length*4*4);
-  function update(night:number) {
+  const matrices=new Float32Array(cars.length*8*16),colors=new Float32Array(cars.length*8*4);
+  // Keep the eight local lens transforms per model and reuse world matrices.
+  const mounts=models.map(({width,length},model)=>{
+    const parts=[];
+    for(const side of [-1,1])for(const end of [-1,1]) {
+      const front=end<0,x=width/2-(front?0.41:0.39),y=(model===2?1:0.88)-(front?0.25:0.23);
+      const z=end*(length/2+(front?0.014:0.025));
+      const lamp=Matrix.Translation(side*(x-0.058),y,z);
+      const indicator=Matrix.Scaling(0.54,1,1);
+      indicator.setTranslationFromFloats(side*(x+0.102),y,z);
+      parts.push({lamp,indicator,side,front});
+    }
+    return parts;
+  });
+  const world=Array.from({length:cars.length*8},()=>Matrix.Identity());
+  const transform=Matrix.Identity(),rotation=Quaternion.Identity(),position=Vector3.Zero(),scale=Vector3.One();
+  function update(night:number,seconds:number) {
     for(const upload of refresh)upload();
     let i=0;
     for(const c of cars) {
-      const {width,length}=models[c.model],sill=c.model===2?1:0.88;
-      const transform=Matrix.Compose(Vector3.One(),Quaternion.RotationYawPitchRoll(c.yaw,c.pitch,c.roll),
-        new Vector3(c.x,c.y,c.z));
-      for(const side of [-1,1])for(const end of [-1,1]) {
-        const front=end<0;
-        const lens=Matrix.Translation(side*(width/2-(front?0.41:0.39)),sill-(front?0.25:0.23),
-          end*(length/2+(front?0.014:0.025))).multiply(transform);
-        lenses.thinInstanceSetMatrixAt(i,lens,false);
+      const signal=turnSignal(c);
+      const flash=(seconds+c.paint*0.13)%0.72<0.36;
+      Quaternion.RotationYawPitchRollToRef(c.yaw,c.pitch,c.roll,rotation);
+      Matrix.ComposeToRef(scale,rotation,position.set(c.x,c.y,c.z),transform);
+      for(const {lamp,indicator,side,front} of mounts[c.model]) {
+        lamp.multiplyToRef(transform,world[i]);
+        lenses.thinInstanceSetMatrixAt(i,world[i],false);
         const light=0.28+night*0.72;
         colors.set(front?[light,light,light*0.92,1]:[c.braking?1:0.2+night*0.28,0.018,0.009,1],4*i++);
+        indicator.multiplyToRef(transform,world[i]);
+        lenses.thinInstanceSetMatrixAt(i,world[i],false);
+        colors.set(signal===side && flash?[1,0.48,0.012,1]:[0.14,0.055,0.012,1],4*i++);
       }
     }
     lenses.thinInstanceBufferUpdated('matrix');

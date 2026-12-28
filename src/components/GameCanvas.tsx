@@ -1,3 +1,4 @@
+import { FrameMonitor } from '../game/frameMonitor';
 import { useEffect, useRef, useState } from 'react';
 import { prepareGame, type StartupStatus } from '../game/startup';
 import type { createGameScene, GameProps } from '../game/babylonScene';
@@ -19,6 +20,18 @@ export default function GameCanvas(props: GameProps & {onStatus: (status: Startu
   useEffect(() => {
     const element = host.current!;
     const controller = new AbortController();
+    const monitor=new FrameMonitor();
+    const stats=document.createElement('output');
+    stats.className='frame-stats';
+    stats.hidden=true;
+    stats.textContent='FPS · in attesa della guida';
+    element.appendChild(stats);
+    const toggleStats=(event:KeyboardEvent)=>{
+      if(event.code!=='F3')return;
+      event.preventDefault();
+      if(!event.repeat)stats.hidden=!stats.hidden;
+    };
+    window.addEventListener('keydown',toggleStats);
     const { signal } = controller;
     let session: GraphicsSession | undefined;
     let game: ReturnType<typeof createGameScene> | undefined;
@@ -42,6 +55,7 @@ export default function GameCanvas(props: GameProps & {onStatus: (status: Startu
     };
     const visibility = () => {
       silence();
+      monitor.reset();
       if (document.hidden) loop?.suspend();
       else invalidate.current();
     };
@@ -80,6 +94,7 @@ export default function GameCanvas(props: GameProps & {onStatus: (status: Startu
         session = selected.renderer.graphics;
         game = selected.renderer.game;
         release = selected.renderer.dispose;
+        const original=session.engine.getHardwareScalingLevel();
         loop = new DemandRenderLoop(
           frame => session!.engine.runRenderLoop(frame),
           frame => session!.engine.stopRenderLoop(frame),
@@ -94,9 +109,18 @@ export default function GameCanvas(props: GameProps & {onStatus: (status: Startu
             }
             if (document.hidden) return false;
             try {
+              if(!audible || !dt)monitor.reset();
+              if(audible) {
+                const report=monitor.sample(performance.now());
+                if(report) {
+                  if(report.changed)session!.engine.setHardwareScalingLevel(original/report.scale);
+                  stats.textContent=`${report.fps.toFixed(0)} FPS · P95 ${report.p95.toFixed(1)} ms · picco ${Math.round(report.worst)} ms
+${report.slow} frame > 50 ms · risoluzione ${Math.round(report.scale*100)}% · ${backend}`;
+                }
+              }
               game!.update(current, dt);
               audio.update(current.vehicle.engine);
-              const ready = game!.scene.isReady();
+              const ready = !current.paused || game!.scene.isReady();
               game!.scene.render();
               return !current.paused || !ready;
             } catch (error) { fail(error); return false; }
@@ -111,6 +135,8 @@ export default function GameCanvas(props: GameProps & {onStatus: (status: Startu
     })();
     return () => {
       controller.abort();
+      stats.remove();
+      window.removeEventListener('keydown',toggleStats);
       invalidate.current = () => {};
       window.clearInterval(clockTimer);
       loop?.dispose();

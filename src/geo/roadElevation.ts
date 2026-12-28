@@ -3,14 +3,14 @@ import { terrainHeight, terrainPose } from './terrain';
 import { metres } from './roadWidths';
 
 export function projectRoad(road:Road,x:number,z:number) {
-  let nearest={distance:Infinity,along:0,x:0,z:0,tx:1,tz:0};let total=0;
+  let nearest={distance:Infinity,index:0,fraction:0,along:0,x:0,z:0,tx:1,tz:0};let total=0;
   for(let i=1;i<road.points.length;i++) {
     const a=road.points[i-1],b=road.points[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(!length)continue;
     const tx=(b[0]-a[0])/length,tz=(b[1]-a[1])/length;
     const d=Math.max(0,Math.min(length,(x-a[0])*tx+(z-a[1])*tz));
     const px=a[0]+tx*d,pz=a[1]+tz*d,distance=Math.hypot(x-px,z-pz);
-    if(distance<nearest.distance)nearest={distance,along:total+d,x:px,z:pz,tx,tz};
+    if(distance<nearest.distance)nearest={distance,index:i-1,fraction:d/length,along:total+d,x:px,z:pz,tx,tz};
     total+=length;
   }
   return {...nearest,total};
@@ -20,9 +20,35 @@ export function projectRoad(road:Road,x:number,z:number) {
  * layer is ordering, never a measured number of metres. */
 export function bridgeHeight(city:Pick<City,'terrain'>,road:Road,x:number,z:number) {
   const p=projectRoad(road,x,z),a=road.points[0],b=road.points.at(-1)!;
+  if(road.lift) {
+    const {index:i,fraction:f}=p;
+    return terrainHeight(city,x,z)+road.lift[i]*(1-f)+road.lift[i+1]*f;
+  }
   const t=p.total?p.along/p.total:0;
   return terrainHeight(city,...a)*(1-t)+terrainHeight(city,...b)*t;
 }
+export const slabDepth=0.4;
+export const tunnelCeiling=4.9;
+const grids=new WeakMap<Road[],Map<number,Set<Road>>>();
+const cell=(x:number)=>Math.floor(x/64);
+export function nearbyStructures(roads:Road[],x:number,z:number) {
+  let grid=grids.get(roads);
+  if(!grid) {
+    grid=new Map();
+    for(const r of roads)if(r.bridge||r.tunnel)for(let i=1;i<r.points.length;i++) {
+      const [a,b]=r.points[i-1],[c,d]=r.points[i],w=r.width/2+8;
+      for(let u=cell(Math.min(a,c)-w);u<=cell(Math.max(a,c)+w);u++)
+        for(let v=cell(Math.min(b,d)-w);v<=cell(Math.max(b,d)+w);v++) {
+          const key=u*65536+v;
+          if(!grid.has(key))grid.set(key,new Set());
+          grid.get(key)!.add(r);
+        }
+    }
+    grids.set(roads,grid);
+  }
+  return grid.get(cell(x)*65536+cell(z))??[];
+}
+
 export interface RoadBump {id:number;road:Road;point:Point;tx:number;tz:number;height:number;length:number;table:boolean;estimated:boolean}
 const cache=new WeakMap<City,{bridges:Road[];bumps:RoadBump[]}>();
 export function roadRelief(city:City) {
@@ -68,13 +94,18 @@ export function roadHeight(city:City,road:Road,x:number,z:number) {
  * not teleport the vehicle onto it. This is a surface follower, not suspension. */
 export function drivingPose(city:Pick<City,'terrain'> & Partial<Pick<City,'roads'|'streetDetails'>>,x:number,z:number,yaw:number,previousY?:number) {
   if(!city.roads)return terrainPose(city,x,z,yaw);
-  const full=city as City,{bridges,bumps}=roadRelief(full);
+  const full=city as City,{bumps}=roadRelief(full);
   const ground=terrainHeight(city,x,z),reference=previousY??ground;
   let selected:Road|undefined,difference=Math.abs(reference-ground-0.06);
-  for(const road of bridges) {
-    if(!road.drivable||projectRoad(road,x,z).distance>road.width/2)continue;
+  for(const road of nearbyStructures(city.roads,x,z)) {
+    // Motorways and trunk roads are excluded from local traffic routing,
+    // but their physical decks still support the player.
+    if(!road.bridge||(!road.drivable&&!/^(motorway|trunk)(_link)?$/.test(road.highway??'')))continue;
+    const p=projectRoad(road,x,z);
+    if(p.distance>road.width/2||Math.abs((x-p.x)*p.tx+(z-p.z)*p.tz)>0.05)continue;
     const delta=Math.abs(bridgeHeight(city,road,x,z)+0.06-reference);
-    if(delta<=difference+0.001){selected=road;difference=delta;}
+    const entering=road.lift&&delta<0.24&&Math.abs(Math.sin(yaw)*p.tx+Math.cos(yaw)*p.tz)>0.65;
+    if(delta<=difference+0.001||(!selected&&entering)){selected=road;difference=delta;}
   }
   const sample=(px:number,pz:number)=>{
     if(selected)return bridgeHeight(city,selected,px,pz);

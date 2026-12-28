@@ -1,3 +1,7 @@
+import { ruralVergePlan,type Verge } from './ruralRoads';
+import { vergeGeometry } from './ruralGeometry';
+import { surfaceMaterials } from './surfaceMaterials';
+import { sectorStream, type Sector } from './sectorStream';
 import { bridgeHeight } from '../geo/roadElevation';
 import { BoxGeometry, BufferGeometry, CylinderGeometry, CircleGeometry, PlaneGeometry, RingGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -45,24 +49,46 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
     const batch=batches.get(id)??{key,parts:[]};batch.parts.push(g.index?g.toNonIndexed():g);
     if(g.index)g.dispose();batches.set(id,batch);
   };
-  function flush() {
+  const lamps:Vector3[]=[];
+  const verges=ruralVergePlan(city,plan);
+  const rural={
+    soil:material(scene,'rural-banks','#ffffff'),
+    reflectors:material(scene,'rural-reflectors','#ffffff'),
+    gravel:scene.getMaterialByName('surface-gravel')??surfaceMaterials(scene)('gravel')
+  };
+  rural.soil.backFaceCulling=rural.reflectors.backFaceCulling=false;
+  rural.reflectors.linkEmissiveWithDiffuse=true;
+  mutable.push(rural.reflectors);
+  const districts=new Map<string,{verges:Verge[];strips:typeof plan.markings;props:typeof plan.props}>();
+  function district([x,z]:Point) {
+    const key=Math.floor(x/200)+','+Math.floor(z/200);
+    let bucket=districts.get(key);
+    if(!bucket){bucket={strips:[],props:[],verges:[]};districts.set(key,bucket);}
+    return bucket;
+  }
+  for(const v of verges)district(v.point).verges.push(v);
+  for(const list of [plan.markings,plan.sidewalks])for(const s of list)district(s.point).strips.push(s);
+  for(const p of plan.props) {
+    district(p.point).props.push(p);
+    if(p.kind==='lamp') {
+      const [x,z]=p.point,y=p.bridge?bridgeHeight(city,p.bridge,x,z)+0.06:terrainHeight(city,x,z);
+      const angle=Math.atan2(-p.tx,-p.tz);
+      lamps.push(new Vector3(x-1.42*Math.cos(angle),y+6.45,z+1.42*Math.sin(angle)));
+    }
+  }
+  const field=streetLighting(scene,lamps);
+  function flush(meshes:Scene['meshes']) {
     for(const [id,batch] of batches) {
       const geometry=mergeGeometries(batch.parts,false)!;
       batch.parts.forEach(p=>p.dispose());
-      geometryMesh(scene,`street-${id}`,geometry).material=surfaces[batch.key];
+      const mesh=geometryMesh(scene,`street-${id}`,geometry,!city.places);
+      mesh.material=surfaces[batch.key];
+      field.attach(mesh);
+      meshes.push(mesh);
     }
     batches.clear();
   }
-  // Release intermediate Three buffers per district before preparing the next.
-  const districts=new Map<string,typeof plan.markings>();
-  const district=([x,z]:Point)=>Math.floor(x/200)+','+Math.floor(z/200);
-  for(const list of [plan.markings,plan.sidewalks])for(const s of list) {
-    const key=district(s.point),strips=districts.get(key)??[];
-    strips.push(s);
-    districts.set(key,strips);
-  }
-  for(const strips of districts.values()) {
-    for(const s of strips) {
+  function strip(s:typeof plan.markings[number]) {
       if(s.kind) {
         add('paint',stripGeometry(s,city),...s.point);
       } else {
@@ -70,11 +96,8 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
         add('kerb',kerbGeometry(s,city,top),...s.point);
         add(s.kerbOnly?'kerb':'sidewalk',top,...s.point);
       }
-    }
-    flush();
   }
-  const lamps:Vector3[]=[];
-  for(const p of plan.props) {
+  function prop(p:typeof plan.props[number]) {
     const [x,z]=p.point,y=p.bridge?bridgeHeight(city,p.bridge,x,z)+0.06:terrainHeight(city,x,z),angle=Math.atan2(-p.tx,-p.tz);
     const put=(key:Key,g:BufferGeometry,lx=0,ly=0,lz=0)=>{
       g.translate(lx,ly,lz);g.rotateY(angle);g.translate(x,y,z);add(key,g,x,z);
@@ -86,7 +109,7 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
       put('pole',new BoxGeometry(1.65,0.085,0.085).rotateZ(-0.15),-0.76,6.54);
       put('pole',new BoxGeometry(0.82,0.13,0.37),-1.42,6.61);
       put('lamp',new BoxGeometry(0.69,0.055,0.31),-1.42,6.52);
-      lamps.push(new Vector3(x-1.42*Math.cos(angle),y+6.45,z+1.42*Math.sin(angle)));
+
     } else if(p.kind==='signal') {
       put('pole',new CylinderGeometry(0.11,0.14,0.38,8),0,0.19);
       put('white',new BoxGeometry(0.51,1.27,0.035),0,3.05,-0.062);
@@ -135,16 +158,52 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
       put('white',triangle(0.37),0,centre,0.008);
     }
   }
-  flush();
+  const sectors:Sector[]=[];
+  for(const [key,{strips,props,verges:edges}] of districts) {
+    const [i,j]=key.split(',').map(Number);
+    const meshes:Scene['meshes']=[];
+    const x=i*200+100,z=j*200+100;
+    let radius=Math.SQRT2*100+(edges.length?8:3);
+    for(const s of strips)radius=Math.max(radius,Math.hypot(s.point[0]-x,s.point[1]-z)+s.length/2+s.width);
+    sectors.push({x,z,radius,
+      *build() {
+        // Do not share partly built geometry between suspended sectors.
+        for(let k=0;k<strips.length;k+=96) {
+          for(const s of strips.slice(k,k+96))strip(s);
+          flush(meshes);yield;
+        }
+        for(let k=0;k<props.length;k+=32) {
+          for(const p of props.slice(k,k+32))prop(p);
+          flush(meshes);yield;
+        }
+        if(edges.length) {
+          const parts=vergeGeometry(city,edges);
+          for(const kind of ['soil','gravel','reflectors'] as const) {
+            const geometry=parts[kind];
+            if(!geometry)continue;
+            const mesh=geometryMesh(scene,`rural-${kind}:${key}`,geometry,false);
+            mesh.material=rural[kind];
+            meshes.push(mesh);
+          }
+        }
+      },
+      release(){for(const mesh of meshes)mesh.dispose(false,false);meshes.length=0;},
+    });
+  }
+  const stream=city.places?.length?sectorStream(sectors):undefined;
+  if(stream)stream.update(city.spawn.x,city.spawn.z);
+  else for(const s of sectors)for(const _ of s.build()){ /* Small maps stay resident. */ }
   // Fixed small light pool; never allocate a realtime light for every lamp.
   const lights=Array.from({length:3},(_,i)=>{
     const light=new SpotLight(`street-light-${i}`,Vector3.Zero(),new Vector3(0,-1,0),2.3,1,scene);
     light.diffuse=Color3.FromHexString('#ffe1a3');light.range=26;light.intensity=0;return light;
   });
-  const field=streetLighting(scene,lamps);
   for(const m of field.materials)if(!mutable.includes(m))mutable.push(m);
   function update(now:Date,night:number,focus:Vector3) {
+    stream?.update(focus.x,focus.z);
     const nearby=field.update(focus,night);
+    const reflection=0.12+night*0.68;
+    rural.reflectors.emissiveColor.set(reflection,reflection,reflection);
     for(const phase of [0,1] as const) {
       const state=signalState(now.getTime()/1000,phase);
       const green=state==='green',amber=state==='amber';
@@ -168,7 +227,8 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
       light.intensity=candidate?night*0.65*Math.min(1,(limit-Math.sqrt(candidate.d))/8):0;
     });
   }
-  return {update,mutable,counts:{markings:plan.markings.length,sidewalks:plan.sidewalks.length,props:plan.props.length,
+  return {update,mutable,counts:{verges:verges.length,posts:verges.filter(v=>v.marker==='post').length,
+    chevrons:verges.filter(v=>v.marker==='chevron').length,markings:plan.markings.length,sidewalks:plan.sidewalks.length,props:plan.props.length,
     lamps:plan.props.filter(p=>p.kind==='lamp').length,signals:plan.props.filter(p=>p.kind==='signal').length,
     edges:plan.markings.filter(m=>m.kind==='edge').length,ringKerbs:plan.sidewalks.filter(s=>s.kerbOnly).length}};
 }

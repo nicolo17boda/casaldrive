@@ -1,9 +1,120 @@
 # CasalDrive
 
+## Bordi delle strade extraurbane — 28 dicembre 2026
+
+Su 281 tratti la scena aggiunge banchine in ghiaia, fossi con argini erbosi,
+7.082 delineatori e 749 pannelli a freccia. La lunghezza complessiva
+dei margini trattati è circa 256 km, contando separatamente i due lati.
+Questi elementi sono stimati dalla geometria delle strade e dai dati
+circostanti. Vengono esclusi ponti, gallerie, rotatorie, strade illuminate
+e tratti vicini agli edifici. Le interruzioni preservano accessi e percorsi.
+
+La geometria segue il caricamento a settori da 200 m. I fossi sono simulati
+in rilievo senza scavo nel terreno fisico. La luminosità degli inserti
+rossi e bianchi cresce al buio e simula la riflessione senza luci aggiuntive.
+Per il controllo CPU sulla curva di Strada Pontestura eseguire
+`node --import tsx scripts/benchmarkDriving.ts --rural`.
+
+## Protezioni sulle rampe — 28 dicembre 2026
+
+Il gioco stima guardrail e muri di sostegno dai profili della carreggiata
+e dalla distanza dagli altri percorsi. Sulle rampe genera circa 15,5 km
+di guardrail e 15,2 km di muri, sommando i due lati. Le interruzioni lasciano
+spazio agli accessi laterali e ai sottopassi. Le posizioni sono indicative.
+
+Lo stesso insieme di segmenti serve per la grafica, gli urti e la telecamera.
+Le strutture sono raggruppate per celle di un chilometro e le collisioni
+consultano una griglia di 16 m. Il traffico automatico percorre ancora
+circuiti a terra. Il passaggio del giocatore sul piano superiore lascia
+scorrere le auto sotto il cavalcavia.
+
+Per misurare il costo CPU sul cavalcavia di via Francesco Negri usare
+`node --import tsx scripts/benchmarkDriving.ts --bridge`. Senza l'opzione
+la prova parte da Piazza Castello. Entrambe usano Babylon NullEngine.
+
+## Quote dei ponti e passaggi coperti — 28 dicembre 2026
+
+Il gioco ricostruisce i profili dei 147 tratti OSM classificati come ponti
+nella regione. Nei 57 incroci tra ponti e altri percorsi e nei quattro sopra
+gallerie ripristinate, il piano superiore sale di 5,6 m rispetto al terreno.
+Le rampe seguono la rete con un incremento massimo del 6% rispetto alla
+pendenza locale del terreno. Sui ponti senza incroci stradali il profilo
+conserva la quota interpolata degli appoggi sopra gli avvallamenti e introduce
+una lieve curvatura. La griglia altimetrica di 50 m non risolve le singole opere.
+
+Cinque tratti carrabili con `tunnel=yes` provengono dagli estratti OpenStreetMap
+del progetto, conservati per questi tratti in `src/geo/tunnelWays.ts`.
+Altri cinque attraversano edifici con `tunnel=building_passage`. Per liberare
+l'uscita di via Agostino Ubertis il limite nord è avanzato di circa 10 m.
+
+Il [rapporto sulle quote](docs/benchmarks/2026-12-28-grades.json) si rigenera con
+`node --import tsx scripts/auditGrades.ts`. Il controllo interseca un raggio
+verticale con la geometria all'incrocio degli assi. Lo spazio libero minimo
+simulato è 5,10 m sotto gli impalcati e 4,76 m nei quattro incroci in galleria.
+I valori sono stime di gioco. Le restrizioni OSM `maxheight` sono elencate
+separatamente. La verifica riguarda i percorsi presenti nei dati del gioco
+e non comprende rilievi sul posto o un censimento dei passaggi ferroviari.
+
+## Casale e le colline del Monferrato — 28 dicembre 2026
+
+Il menu **Partenza** permette di iniziare da Casale, Terruggia, San Giorgio
+Monferrato, Rosignano Monferrato, Cella Monte, San Germano, Borgo San Martino
+e Frassineto Po. In pausa, **Spostati a** cambia la località e **R** riporta
+alla partenza selezionata. Il cambio località azzera il viaggio.
+
+La regione copre un rettangolo di 14,92 × 10,70 km (159,60 km²), con
+11.681 edifici, 5.099 tratti stradali e pedonali di base e 1.103 appezzamenti
+agricoli. I confini delle 316 aree a vigneto seguono OpenStreetMap.
+L'orientamento dei filari è stimato dal bordo più lungo di ogni appezzamento.
+Le quote provengono dal DEM Mapzen già usato per il centro, su griglia di
+50 m. Gli incroci e la percorribilità non sono stati rilevati sul posto.
+
+La rete stradale, il terreno e i volumi principali vengono letti all'avvio.
+Durante la guida la scena esclude i gruppi di geometrie oltre 1.500 m.
+I dettagli stradali vengono costruiti in settori da 200 m, con priorità
+immediata entro 335 m, precaricamento fino a 650 m e rilascio oltre 850 m.
+La distanza si misura dal margine del settore. La vista generale conserva
+la geografia regionale. Traffico e pedoni rimangono concentrati nel centro.
+
+Confronto CPU a veicolo fermo a Piazza Castello su 600 frame dopo 120 di
+riscaldamento. La versione regionale ha registrato 3,17 ms mediani e 3,82 ms
+al 95° percentile con NullEngine. La variante di controllo senza estensione
+né caricamento a settori ha registrato 12,72 e 16,99 ms. Per replicare usare
+`npm run benchmark:driving` e `npm run benchmark:driving -- --core`.
+Queste prove non misurano il caricamento iniziale, i trasferimenti fra
+località, il costo GPU o gli FPS reali.
+
+## Pedoni e controllo prestazioni — 28 dicembre 2026
+
+Durante la guida **F3** mostra o nasconde gli FPS medi, il tempo del 95°
+percentile, il fotogramma più lento e il numero di frame oltre 50 ms
+negli ultimi due secondi di campionamento. Pausa, Vista città e finestre
+inattive sono escluse. Su Mac può essere necessario premere Fn + F3.
+
+Il controllo funziona anche a pannello chiuso. Dopo due intervalli sotto
+38 FPS con P95 oltre 26 ms, la risoluzione interna scende di 10 punti
+percentuali fino al 70% della scala iniziale. Risale di un passo dopo
+cinque intervalli sopra 54 FPS con P95 sotto 22 ms. Il profilo di
+partenza viene ripristinato al riavvio del gioco.
+
+I pedoni seguono percorsi brevi sui marciapiedi e sulle strisce con due
+rampe. Prima di attraversare verificano i veicoli in arrivo e, dove
+disponibile, il tempo residuo del rosso veicolare. I percorsi si ripetono.
+La simulazione pedonale è locale entro 190 m, con un massimo di 48 figure
+visibili entro 155 m in una sola mesh. In Vista città i pedoni sono nascosti.
+
+Per confrontare il costo CPU delle versioni eseguire `npm run benchmark:driving`.
+La prova usa 120 frame di riscaldamento e 600 misurati a veicolo fermo
+nella piazza iniziale. NullEngine non misura la GPU né gli FPS del browser.
+
 ## Traffico urbano — 28 dicembre 2026
 
-Durante la guida circolano 44 veicoli su 12 percorsi chiusi ricavati dalla
-rete locale. Un percorso passa da Via Alessandria, vicino alla partenza.
+Durante la guida circolano 55 veicoli su 15 percorsi chiusi ricavati dalla
+rete locale. Tre auto seguono un circuito limitato a Piazza Castello, con
+velocità massima di 20 km/h. Le corsie riservate alle destinazioni locali
+rimangono escluse dai percorsi di attraversamento. Le frecce anticipano le
+svolte e le uscite dalle rotonde. Se il punto di partenza è occupato quando
+premi R, il gioco riposiziona il veicolo in conflitto su un tratto libero.
 La pausa e Vista città sospendono il movimento. Il ciclo dei semafori segue
 l’orologio e viene condiviso fra le luci e i conducenti.
 

@@ -1,5 +1,6 @@
+import { departurePoints } from './geo/region';
 import type { Landmark } from './world/landmarks';
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import GameCanvas from "./components/GameCanvas";
 import LoadingScreen from "./components/LoadingScreen";
 import type { StartupStatus } from "./game/startup";
@@ -32,6 +33,8 @@ export default function App() {
     city: City;
     vehicle: VehicleState;
   } | null>(null);
+  const starts=useMemo(()=>world?departurePoints(world.city):[],[world]);
+  const [departure,setDeparture]=useState(0);
   const [status, setStatus] = useState<StartupStatus>("map");
   const ready = status === "ready";
   const [paused, setPaused] = useState(true);
@@ -70,10 +73,10 @@ export default function App() {
         if (key === "blur") setPaused(true);
         if (key === "KeyC") setCameraMode((v) => (v + 1) % 4);
         if (key === "KeyR" && world)
-          Object.assign(world.vehicle, createVehicle(world.city.spawn, world.city));
+          Object.assign(world.vehicle, createVehicle(starts[departure].spawn, world.city));
       });
     },
-    [world, ready, started],
+    [world, ready, started, starts, departure],
   );
   if (!world) return <LoadingScreen status="map" />;
   return (
@@ -129,7 +132,7 @@ export default function App() {
               </h2>
               <p>
                 {world.city.real
-                  ? "Esplora Casale Monferrato in un piccolo mondo a grandezza naturale."
+                  ? starts.length>1 ? "Esplora Casale e le colline del Monferrato · 159 km² in scala 1:1." : "Esplora Casale Monferrato in scala 1:1."
                   : "Un circuito di prova per prendere confidenza con la guida."}
               </p>
               {fallback && (
@@ -138,6 +141,18 @@ export default function App() {
                   dimostrativa.
                 </div>
               )}
+              {starts.length>1 && <label className="departure">
+                {started?'Spostati a':'Partenza'}
+                <select value={departure} onChange={event=>{
+                  const next=Number(event.target.value);
+                  setDeparture(next);
+                  Object.assign(world.vehicle,createVehicle(starts[next].spawn,world.city));
+                  if(started)setCameraMode(0);
+                  event.target.blur();
+                }}>
+                  {starts.map((s,i)=><option key={s.name} value={i}>{s.name}</option>)}
+                </select>
+              </label>}
               <button
                 className="start"
                 onClick={() => {

@@ -1,3 +1,5 @@
+import { prepareGrades } from './gradeSeparation';
+import { extendCity } from './region';
 import { validStreetDetails } from './streetDetails';
 import type { City } from "./types";
 import { validTerrain } from './terrain';
@@ -68,21 +70,19 @@ export async function loadCity(): Promise<City> {
   const city = (await response.json()) as City;
   if (!city.roads?.length || !city.buildings || !city.spawn || !city.bounds)
     throw new Error("Dati città non validi");
-  // Optional local relief: a missing/bad DEM must not replace real Casale with
-  // the test circuit. Flat fallback remains visibly identifiable in the HUD.
-  try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/terrain.json`);
-    if (response.ok) {
-      const terrain: unknown = await response.json();
-      if (validTerrain(terrain, city)) city.terrain = terrain;
-    }
-  } catch { /* retain the existing flat city */ }
-  try {
-    const response = await fetch(`${import.meta.env.BASE_URL}data/street-details.json`);
-    if(response.ok) {
-      const details: unknown = await response.json();
-      if(validStreetDetails(details,city)) city.streetDetails=details;
-    }
-  } catch { /* Optional local detail layer. */ }
-  return city;
+  const optional=async (name:string)=>{
+    const res=await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);
+    if(!res.ok)throw Error(name);
+    return res.json();
+  };
+  const [details,region,relief]=await Promise.all(['street-details','region','region-terrain']
+    .map(name=>optional(name).catch(()=>undefined)));
+  if(validStreetDetails(details,city))city.streetDetails=details;
+  if(region && relief) {
+    try {return extendCity(city,region,relief);}
+    catch(error){console.warn('Caricamento della mappa centrale',error);}
+  }
+  const terrain=await optional('terrain').catch(()=>undefined);
+  if(validTerrain(terrain,city))city.terrain=terrain;
+  return prepareGrades(city);
 }

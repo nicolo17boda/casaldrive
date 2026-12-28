@@ -10,18 +10,23 @@ export interface RouteSample { x:number; z:number; yaw:number; speed:number }
 export interface TrafficRoute {
   points:RouteSample[]; step:number; length:number; roads:number[];
   controls:{at:number;prop:StreetProp}[];
+  turns:{at:number;side:1|-1}[];
+  local:boolean;
 }
 const key=(p:Point)=>p.map(n=>n.toFixed(2)).join(',');
-export function laneGraph(city:City) {
+export function laneGraph(city:City,localSquare=false) {
   const graph=new Map<string,Edge[]>();
   for(const road of city.roads) {
     const tags=city.streetDetails?.roads[road.id]??{};
+    // Local arrivals circulate only within the square. Through traffic
+    // must not use destination-only approaches to shorten a route.
+    if(localSquare && road.name!=='Piazza Castello')continue;
     if(!road.drivable || road.bridge || !['residential','unclassified','primary','secondary','tertiary'].includes(road.highway??'') ||
-      ['no','private','destination'].includes(tags.access) || ['no','private'].includes(tags.motor_vehicle))continue;
+      [tags.access,tags.vehicle,tags.motor_vehicle,tags.motorcar].some(v=>v==='no' || v==='private' || (!localSquare && v==='destination')))continue;
     const one=['yes','1','-1','true'].includes(tags.oneway) || (tags.junction==='roundabout' && tags.oneway!=='no');
     const left=parkingWidth(tags,'left'),right=parkingWidth(tags,'right'),moving=road.width-left-right;
     if(moving<(one?3:5.2))continue;
-    const speed=Math.min(Number(tags.maxspeed)||35,road.highway==='residential'?25:38)/3.6;
+    const speed=Math.min(Number(tags.maxspeed)||35,localSquare?20:38,road.highway==='residential'?25:38)/3.6;
     for(let i=1;i<road.points.length;i++)for(const sign of [1,-1]) {
       if(one && sign!==(tags.oneway==='-1'?-1:1))continue;
       const start=road.points[sign>0?i-1:i],end=road.points[sign>0?i:i-1];
@@ -63,7 +68,7 @@ function circuit(first:Edge,graph:Map<string,Edge[]>) {
   }
 }
 
-function smooth(edges:Edge[],signs:StreetProp[]):TrafficRoute|undefined {
+function smooth(edges:Edge[],signs:StreetProp[],city:City,local:boolean):TrafficRoute|undefined {
   const path=new CurvePath<Vector2>(),limits:number[]=[];
   const ends=edges.map(e=>{
     const f=Math.min(0.42,5/e.length);
@@ -104,6 +109,17 @@ function smooth(edges:Edge[],signs:StreetProp[]):TrafficRoute|undefined {
     if(turn>1.3)return;
     points[i].speed=Math.min(points[i].speed,Math.sqrt(2.6*step/Math.max(0.01,turn)));
   }
+  const turns:TrafficRoute['turns']=[];
+  for(const [i,e] of edges.entries()) {
+    const next=edges[(i+1)%edges.length];
+    if(next.road.id===e.road.id)continue;
+    const ring=(r:Road)=>city.streetDetails?.roads[r.id]?.junction==='roundabout';
+    if(ring(next.road))continue;
+    const a=e.b.clone().sub(e.a).normalize(),b=next.b.clone().sub(next.a).normalize();
+    const angle=Math.atan2(a.cross(b),a.dot(b));
+    if(ring(e.road) || Math.abs(angle)>Math.PI/5)
+      turns.push({at:(arc[2*i]+arc[2*i+1])/2,side:ring(e.road)||angle>0?1:-1});
+  }
   const controls:TrafficRoute['controls']=[];
   for(const prop of signs) {
     let best=Infinity,at=-1;
@@ -119,7 +135,7 @@ function smooth(edges:Edge[],signs:StreetProp[]):TrafficRoute|undefined {
     }
     if(at>=0)controls.push({at,prop});
   }
-  return {length,points,controls,step,roads:edges.map(e=>e.road.id)};
+  return {length,points,controls,turns,local,step,roads:edges.map(e=>e.road.id)};
 }
 
 export function trafficRoutes(city:City,layout:StreetPlan) {
@@ -127,22 +143,27 @@ export function trafficRoutes(city:City,layout:StreetPlan) {
   const index=buildingIndex(city.buildings);
   const graph=laneGraph(city),routes:TrafficRoute[]=[],used=new Set<string>();
   const signs=layout.props.filter(p=>['signal','stop','yield'].includes(p.kind));
+  const square=laneGraph(city,true);
+  const localStart=[...square.values()].flat().find(e=>e.road.id===53775142);
   const seeds=[...graph.values()].flat().filter(e=>e.length>18);
   const score=(e:Edge)=>Math.hypot(e.a.x-city.spawn.x,e.a.y-city.spawn.z)-Math.min(100,e.length);
   const signals=signs.filter(p=>p.kind==='signal');
   const rank=new Map(seeds.map(e=>[e,score(e)-(signals.some(p=>e.a.distanceToSquared(new Vector2(...p.point))<2500)?320:0)]));
   seeds.sort((a,b)=>rank.get(a)!-rank.get(b)!);
   const id=(e:Edge)=>e.from+'>'+e.to;
-  for(const seed of seeds.slice(0,320)) {
+  const candidates=seeds.slice(0,400);
+  if(localStart)candidates.unshift(localStart);
+  for(const seed of candidates) {
+    const local=seed===localStart;
     if(used.has(id(seed)))continue;
-    const edges=circuit(seed,graph);
+    const edges=circuit(seed,local?square:graph);
     if(!edges || edges.some(e=>used.has(id(e))))continue;
-    const route=smooth(edges,signs);
+    const route=smooth(edges,signs,city,local);
     if(!route || route.points.some(({x,z,yaw})=>
       vehicleCollides(x,z,yaw,index.query([x-3,z-3,x+3,z+3]),city.bounds)))continue;
     routes.push(route);
     edges.forEach(e=>used.add(id(e)));
-    if(routes.length===12)break;
+    if(routes.length===16)break;
   }
   return routes;
 }

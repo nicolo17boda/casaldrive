@@ -39,6 +39,9 @@ def sample(x, z):
 # 50 m scene grid; a 5x5 weighted low-pass at 50 m suppresses DEM surface noise.
 # No vertical exaggeration. This is regional relief, not surveyed road elevation.
 start_x, start_z, step, columns, rows = -6000, -3200, 50, 185, 129
+regional = '--region' in sys.argv
+if regional:
+    start_x, columns, rows = -8000, 311, 225
 kernel = [(-100,1),(-50,4),(0,6),(50,4),(100,1)]
 weights = [(dx, dz, wx*wz) for dx, wx in kernel for dz, wz in kernel]
 def filtered(x, z):
@@ -48,12 +51,12 @@ heights = [round(filtered(start_x + x*step, start_z + z*step) - datum, 3)
            for z in range(rows) for x in range(columns)]
 terrain = dict(origin=origin, x=start_x, z=start_z, step=step, columns=columns, rows=rows,
                datum=datum, heights=heights, source='Mapzen / AWS Terrain Tiles, Skadi N45E008')
-output = root / 'public/data/terrain.json'
+output = root / ('public/data/region-terrain.json' if regional else 'public/data/terrain.json')
 temporary = output.with_suffix('.json.tmp')
 temporary.write_text(json.dumps(terrain, separators=(',', ':')) + '\n')
 temporary.replace(output)
 provenance = dict(source='https://s3.amazonaws.com/elevation-tiles-prod/skadi/N45/N45E008.hgt.gz',
-    accessed='2026-12-01', sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+    accessed='2026-12-28' if regional else '2026-12-01', sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
     format='HGT signed big-endian int16, north-to-south; WGS84/EGM96 metres',
     sourceGridSize=size, sceneStepMetres=step, datumMetres=datum,
     processing='bilinear DEM resampling; 5x5 [1,4,6,4,1] filter at 50 m; 50 m scene grid; no vertical exaggeration',
@@ -61,5 +64,5 @@ provenance = dict(source='https://s3.amazonaws.com/elevation-tiles-prod/skadi/N4
     attribution='Mapzen; Europe terrain produced using Copernicus data and information funded by the European Union - EU-DEM layers; SRTM/GMTED2010 courtesy of the U.S. Geological Survey.',
     licenseReference='https://github.com/tilezen/joerd/blob/master/docs/attribution.md',
     limitations='Coarse composite DEM, not road survey. Individual source provenance per pixel unknown. Does not resolve bridge decks, tunnels, curbs or exact river levels.')
-(root / 'public/data/terrain-provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+(root / ('public/data/region-terrain-provenance.json' if regional else 'public/data/terrain-provenance.json')).write_text(json.dumps(provenance, indent=2) + '\n')
 print(json.dumps({k:v for k,v in provenance.items() if k != 'attribution'}, indent=2))

@@ -1,0 +1,52 @@
+{
+  "sources": [
+    {
+      "name": "terruggia-west",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.405,45.068,8.448,45.111",
+      "sha256": "7848b30f2147e53c024106a64fd1c8f93fe0d63c48ca6a7f93c42c93116bdfb9"
+    },
+    {
+      "name": "terruggia-east",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.448,45.068,8.491,45.111",
+      "sha256": "d208b61723b2fa2b2210d6792f00c212dd34a7c7a97809398fcca2f7dba330b4"
+    },
+    {
+      "name": "casal-sw",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.354,45.068,8.406,45.116",
+      "sha256": "9d35ee00a1128a0ddce0c4cc9a9ec86adbadc84644e69dc3199d6e902c9e1e42"
+    },
+    {
+      "name": "casal-nw",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.354,45.115,8.406,45.164",
+      "sha256": "876e5ee61aa4cf6e77b17aaf2960d432aa045c1dadb3868cf39fa589b53dcc4c"
+    },
+    {
+      "name": "casal-se",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.49,45.068,8.544,45.116",
+      "sha256": "a9df75f32f3adf0389d5e6328da82a6ee3f7a87e7fd61d3bcd3ff83f156eb4ff"
+    },
+    {
+      "name": "casal-ne",
+      "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=8.49,45.115,8.544,45.164",
+      "sha256": "15082110e270e5865b507230a560e35cb10f396a570213937866651d2d0e9956"
+    }
+  ],
+  "bbox": [
+    45.068,
+    8.354,
+    45.164,
+    8.544
+  ],
+  "counts": {
+    "roads": 2158,
+    "buildings": 6319,
+    "areas": 1988,
+    "treeRows": 56,
+    "fields": 1103
+  },
+  "downloaded": "2026-12-28",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "copyright": "https://www.openstreetmap.org/copyright",
+  "processing": "OSM elements merged by type and ID, existing central features retained, projected in metres relative to Casale."
+}

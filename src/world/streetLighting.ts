@@ -64,13 +64,13 @@ export function streetLighting(scene: Scene, lamps: Vector3[]) {
   texture.uScale = texture.vScale = 1/span;
   texture.level = 0;
   const materials = new Set<StandardMaterial>();
-  for (const mesh of scene.meshes) {
+  function attach(mesh:Scene['meshes'][number]) {
     // All these static meshes store positions in city coordinates. Preserve
     // UV1 for asphalt grain, paint, paving joints and normal maps.
-    if (!/^(ground$|roads-|areas-|bump-|bridge-decks|street-(paint|kerb|sidewalk|lamp):)/.test(mesh.name)) continue;
+    if (!/^(ground$|roads-|areas-|bump-|bridge-decks|street-(paint|kerb|sidewalk|lamp):)/.test(mesh.name)) return;
     const material = mesh.material;
     const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
-    if (!(material instanceof StandardMaterial) || !positions) continue;
+    if (!(material instanceof StandardMaterial) || !positions) return;
     const uv = new Float32Array(positions.length/3*2);
     for(let i=0,j=0;i<positions.length;i+=3) {
       uv[j++] = positions[i];
@@ -83,6 +83,7 @@ export function streetLighting(scene: Scene, lamps: Vector3[]) {
       materials.add(material);
     }
   }
+  scene.meshes.forEach(attach);
   function update(focus: Position, night: number) {
     texture.level = night;
     if (night>0 && field.move(focus)) {
@@ -92,5 +93,5 @@ export function streetLighting(scene: Scene, lamps: Vector3[]) {
     }
     return field.nearby;
   }
-  return {update,materials};
+  return {update,materials,attach};
 }

@@ -1,3 +1,7 @@
+import { regionalVisibility } from '../world/regionalVisibility';
+import { createPedestrians, pedestrianPaths } from './pedestrians';
+import { createWalkers } from '../world/walkers';
+import type { MovingBody } from './collision';
 import { trafficRoutes } from '../world/trafficRoutes';
 import { createTraffic } from './traffic';
 import { parkedPlan } from '../world/parkedPlan';
@@ -88,6 +92,10 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
     buildings:[...initial.city.buildings,...parked.map(c=>c.obstacle)]}:initial.city;
   const traffic=createTraffic(collisionCity,trafficRoutes(collisionCity,layout),initial.vehicle);
   const drawTraffic=createMovingCars(scene,traffic.cars);
+  const crowd=createPedestrians(pedestrianPaths(initial.city,layout,trees));
+  const walkers=crowd.walkers.length?createWalkers(scene,initial.city):undefined;
+  const obstacles:MovingBody[]=[...traffic.cars];
+  let walkTime=0;
   const headlights=new SpotLight('headlights',Vector3.Zero(),new Vector3(0,-0.08,-1),0.9,2,scene);
   headlights.diffuse=Color3.FromHexString('#f0f3ff');headlights.range=65;headlights.intensity=0;
   for(const surface of scene.materials) {
@@ -133,12 +141,13 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
     shadows.bias = 0.001;
     shadows.normalBias = 0.08;
     for (const mesh of scene.meshes) {
-      if (mesh.name.startsWith('buildings-') || mesh.name.startsWith('traffic-') || mesh.name.startsWith('parked-') || mesh.name.startsWith('trees-') || mesh.isDescendantOf(car)) {
+      if (mesh===walkers?.mesh || mesh.name.startsWith('buildings-') || mesh.name.startsWith('traffic-') || mesh.name.startsWith('parked-') || mesh.name.startsWith('trees-') || mesh.isDescendantOf(car)) {
         shadows.addShadowCaster(mesh, false);
         mesh.receiveShadows = true;
       }
     }
   }
+  const visible=initial.city.places?regionalVisibility(scene):undefined;
   const tower=scene.getMeshByName('buildings-tower-clock');
   let previousView:Landmark|undefined;
   let previousMode = -1;
@@ -156,7 +165,10 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
     materialsFrozen = false;
   };
   scene.onAfterRenderObservable.add(() => {
-    if (!materialsFrozen && scene.isReady()) {
+    // Startup already waits for shaders. Freezing after submission still
+    // permits first-time compilation of newly visible submeshes and avoids
+    // polling readiness of the entire city during driving.
+    if (!materialsFrozen) {
       // Stop lights change every frame and must keep their material mutable.
       for (const surface of scene.materials) if (surface !== brake && !landmarks.some(m=>m===surface) && !street.mutable.some(m=>m===surface)) surface.freeze();
       materialsFrozen = true;
@@ -211,8 +223,15 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
     }
     const now = new Date();
     const pose = motion.advance(vehicle, delta, paused || cameraMode === 3, () => {
-      traffic.step(FIXED_STEP,now.getTime()/1000,vehicle);
-      stepVehicle(vehicle, controls, FIXED_STEP, collisionCity,traffic.cars);
+      walkTime+=FIXED_STEP;
+      if(walkTime>=1/30) {
+        crowd.step(walkTime,now.getTime()/1000,vehicle,traffic.cars);
+        walkTime=0;
+        obstacles.length=traffic.cars.length;
+        obstacles.push(...crowd.near);
+      }
+      traffic.step(FIXED_STEP,now.getTime()/1000,vehicle,crowd.gates,crowd.near);
+      stepVehicle(vehicle, controls, FIXED_STEP, collisionCity,obstacles);
     });
     const dayNightEnabled = props.dayNightEnabled ?? true;
     if(dayNightEnabled !== previousDayNight || Math.abs(now.getTime()-lastSunUpdate)>=1000) {
@@ -234,9 +253,12 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
       scene.clearColor=new Color4(sky.r,sky.g,sky.b,1);scene.fogColor=sky;
     }
     scene.shadowsEnabled=cameraMode!==3 && night<0.99;
+    walkers?.draw(crowd.near,pose.x,pose.z,cameraMode===3);
     traffic.align();
-    drawTraffic(night);
-    street.update(now,night,new Vector3(pose.x,pose.y,pose.z));
+    drawTraffic(night,now.getTime()/1000);
+    visible?.(pose.x,pose.z,cameraMode===3);
+    const streetFocus=cameraMode===3 && overview.radius<800?overview.target:new Vector3(pose.x,pose.y,pose.z);
+    street.update(now,night,streetFocus);
     headlights.position.set(pose.x-Math.sin(pose.yaw)*1.8,pose.y+0.75,pose.z-Math.cos(pose.yaw)*1.8);
     headlights.direction.set(-Math.sin(pose.yaw),-0.10,-Math.cos(pose.yaw));
     headlights.intensity=cameraMode===3?0:night*4;

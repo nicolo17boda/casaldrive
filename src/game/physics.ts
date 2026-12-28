@@ -78,6 +78,7 @@ export function collides(
       z > maxZ + radius
     )
       return false;
+    if(b.groundParts)return collides(x,z,b.groundParts,radius);
     if (inside(x, z, b.points) && !(b.holes ?? []).some(h => inside(x,z,h))) return true;
     return [b.points, ...(b.holes ?? [])].some(ring => ring.some((a, i) => {
       const c = ring[(i + 1) % ring.length],

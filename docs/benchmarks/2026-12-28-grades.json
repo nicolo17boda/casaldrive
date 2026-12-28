@@ -1,0 +1,1370 @@
+{
+  "units": "metres, simulated at centreline intersections. OSM limits are separate tags.",
+  "minimum": 4.761,
+  "bridges": [
+    {
+      "id": 53775148,
+      "name": "Via Rotondino",
+      "length": 25.288,
+      "peakLift": 0.303
+    },
+    {
+      "id": 53819778,
+      "name": "Via Aristide Oggero",
+      "length": 18.002,
+      "peakLift": 0.216
+    },
+    {
+      "id": 60417626,
+      "name": "Via Sant'Anna",
+      "length": 24.906,
+      "peakLift": 5.6
+    },
+    {
+      "id": 80429234,
+      "name": "footway",
+      "length": 13.403,
+      "peakLift": 0.139
+    },
+    {
+      "id": 95093076,
+      "name": "track",
+      "length": 23.14,
+      "peakLift": 0.264
+    },
+    {
+      "id": 157280475,
+      "name": "Strada San Giorgio",
+      "length": 9.136,
+      "peakLift": 0.11
+    },
+    {
+      "id": 180506876,
+      "name": "Strada San Giorgio",
+      "length": 12.097,
+      "peakLift": 0.126
+    },
+    {
+      "id": 383825981,
+      "name": "path",
+      "length": 8.056,
+      "peakLift": 0.097
+    },
+    {
+      "id": 5440111,
+      "name": "Autostrada dei Trafori",
+      "length": 36.2,
+      "peakLift": 5.6
+    },
+    {
+      "id": 42472297,
+      "name": "Via Luigi Bonzano",
+      "length": 140.879,
+      "peakLift": 0.899
+    },
+    {
+      "id": 45325954,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 49.142,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420600,
+      "name": "Autostrada dei Trafori",
+      "length": 52.222,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420604,
+      "name": "Autostrada dei Trafori",
+      "length": 55.014,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420605,
+      "name": "Autostrada dei Trafori",
+      "length": 40.516,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420609,
+      "name": "Strada San Giovannino",
+      "length": 53.353,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420616,
+      "name": "motorway_link",
+      "length": 47.188,
+      "peakLift": 5.6
+    },
+    {
+      "id": 51566975,
+      "name": "Viale dello Sport",
+      "length": 22.192,
+      "peakLift": 0.253
+    },
+    {
+      "id": 51566978,
+      "name": "Via Giacomo Puccini",
+      "length": 17.419,
+      "peakLift": 0.209
+    },
+    {
+      "id": 52508633,
+      "name": "Via Francesco Negri",
+      "length": 66.509,
+      "peakLift": 5.6
+    },
+    {
+      "id": 60205577,
+      "name": "motorway_link",
+      "length": 40.974,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70979238,
+      "name": "Via Carlo Ceronetti",
+      "length": 22.435,
+      "peakLift": 0.256
+    },
+    {
+      "id": 70993882,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 32.081,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993886,
+      "name": "trunk_link",
+      "length": 57.625,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993887,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 48.972,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993896,
+      "name": "trunk_link",
+      "length": 63.482,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993899,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 33.391,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993900,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 59.734,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993920,
+      "name": "trunk_link",
+      "length": 23.71,
+      "peakLift": 5.6
+    },
+    {
+      "id": 70993926,
+      "name": "Strada statale 457 var Variante di Casale Monferrato",
+      "length": 21.939,
+      "peakLift": 0.25
+    },
+    {
+      "id": 75902808,
+      "name": "unclassified",
+      "length": 15.264,
+      "peakLift": 0.183
+    },
+    {
+      "id": 80417132,
+      "name": "footway",
+      "length": 64.963,
+      "peakLift": 0.779
+    },
+    {
+      "id": 80418865,
+      "name": "Strada Frassineto Po",
+      "length": 125.439,
+      "peakLift": 5.6
+    },
+    {
+      "id": 81246675,
+      "name": "Autostrada dei Trafori",
+      "length": 65.813,
+      "peakLift": 0.79
+    },
+    {
+      "id": 81246678,
+      "name": "Autostrada dei Trafori",
+      "length": 73.246,
+      "peakLift": 0.874
+    },
+    {
+      "id": 81358987,
+      "name": "Via Giuseppe Visconti",
+      "length": 10.964,
+      "peakLift": 0.114
+    },
+    {
+      "id": 82893383,
+      "name": "unclassified",
+      "length": 17.176,
+      "peakLift": 0.206
+    },
+    {
+      "id": 82893390,
+      "name": "unclassified",
+      "length": 21.973,
+      "peakLift": 0.251
+    },
+    {
+      "id": 91000022,
+      "name": "track",
+      "length": 10.188,
+      "peakLift": 0.106
+    },
+    {
+      "id": 160842674,
+      "name": "footway",
+      "length": 7.566,
+      "peakLift": 0.091
+    },
+    {
+      "id": 160913005,
+      "name": "unclassified",
+      "length": 19.948,
+      "peakLift": 0.239
+    },
+    {
+      "id": 160914168,
+      "name": "track",
+      "length": 15.842,
+      "peakLift": 0.19
+    },
+    {
+      "id": 161748514,
+      "name": "Strada Bassotti",
+      "length": 9.814,
+      "peakLift": 0.118
+    },
+    {
+      "id": 161823416,
+      "name": "track",
+      "length": 11.97,
+      "peakLift": 0.124
+    },
+    {
+      "id": 163035452,
+      "name": "Autostrada dei Trafori",
+      "length": 16.926,
+      "peakLift": 5.6
+    },
+    {
+      "id": 163035454,
+      "name": "Autostrada dei Trafori",
+      "length": 25.545,
+      "peakLift": 5.6
+    },
+    {
+      "id": 163035504,
+      "name": "Autostrada dei Trafori",
+      "length": 17.663,
+      "peakLift": 5.6
+    },
+    {
+      "id": 163035512,
+      "name": "Autostrada dei Trafori",
+      "length": 25.407,
+      "peakLift": 5.6
+    },
+    {
+      "id": 532533243,
+      "name": "Via Martiri di Nassiriya",
+      "length": 41.747,
+      "peakLift": 0.495
+    },
+    {
+      "id": 727328440,
+      "name": "footway",
+      "length": 21.127,
+      "peakLift": 0.241
+    },
+    {
+      "id": 727328442,
+      "name": "Viale dello Sport",
+      "length": 21.712,
+      "peakLift": 0.248
+    },
+    {
+      "id": 727328448,
+      "name": "footway",
+      "length": 15.499,
+      "peakLift": 0.186
+    },
+    {
+      "id": 727328450,
+      "name": "Via Giacomo Puccini",
+      "length": 16.11,
+      "peakLift": 0.193
+    },
+    {
+      "id": 1064303440,
+      "name": "path",
+      "length": 9.368,
+      "peakLift": 0.112
+    },
+    {
+      "id": 34135273,
+      "name": "primary",
+      "length": 239.906,
+      "peakLift": 5.6
+    },
+    {
+      "id": 34135276,
+      "name": "primary",
+      "length": 239.442,
+      "peakLift": 5.6
+    },
+    {
+      "id": 66771008,
+      "name": "Strada Statale 31 del Monferrato",
+      "length": 22.338,
+      "peakLift": 0.255
+    },
+    {
+      "id": 97665496,
+      "name": "Cantone Chiesa",
+      "length": 13.469,
+      "peakLift": 0.14
+    },
+    {
+      "id": 97665500,
+      "name": "Cantone Chiesa",
+      "length": 7.801,
+      "peakLift": 0.094
+    },
+    {
+      "id": 97665508,
+      "name": "Strada Provinciale Balzola - Casale Popolo",
+      "length": 9.629,
+      "peakLift": 0.116
+    },
+    {
+      "id": 97673300,
+      "name": "track",
+      "length": 3.403,
+      "peakLift": 0.041
+    },
+    {
+      "id": 99857645,
+      "name": "track",
+      "length": 7.596,
+      "peakLift": 0.091
+    },
+    {
+      "id": 135770744,
+      "name": "cycleway",
+      "length": 240.123,
+      "peakLift": 5.6
+    },
+    {
+      "id": 481840424,
+      "name": "Strada Rondò",
+      "length": 8.436,
+      "peakLift": 0.101
+    },
+    {
+      "id": 481840426,
+      "name": "Via Marcello Adam",
+      "length": 12.866,
+      "peakLift": 0.134
+    },
+    {
+      "id": 560649223,
+      "name": "footway",
+      "length": 3.053,
+      "peakLift": 0.037
+    },
+    {
+      "id": 950205657,
+      "name": "path",
+      "length": 3.016,
+      "peakLift": 0.036
+    },
+    {
+      "id": 950205659,
+      "name": "path",
+      "length": 2.366,
+      "peakLift": 0.028
+    },
+    {
+      "id": 1448602090,
+      "name": "residential",
+      "length": 6.602,
+      "peakLift": 0.079
+    },
+    {
+      "id": 1554844260,
+      "name": "service",
+      "length": 3.79,
+      "peakLift": 0.045
+    },
+    {
+      "id": 45420619,
+      "name": "Autostrada dei Trafori",
+      "length": 49.747,
+      "peakLift": 5.6
+    },
+    {
+      "id": 45420621,
+      "name": "Autostrada dei Trafori",
+      "length": 47.586,
+      "peakLift": 5.6
+    },
+    {
+      "id": 82378168,
+      "name": "Autostrada dei Trafori",
+      "length": 1210.134,
+      "peakLift": 7.53
+    },
+    {
+      "id": 82378173,
+      "name": "Autostrada dei Trafori",
+      "length": 1211.06,
+      "peakLift": 7.383
+    },
+    {
+      "id": 97665419,
+      "name": "track",
+      "length": 11.048,
+      "peakLift": 0.115
+    },
+    {
+      "id": 135770738,
+      "name": "service",
+      "length": 8.563,
+      "peakLift": 0.103
+    },
+    {
+      "id": 149919434,
+      "name": "Strada Frassineto Po",
+      "length": 12.563,
+      "peakLift": 0.131
+    },
+    {
+      "id": 186234180,
+      "name": "service",
+      "length": 13.197,
+      "peakLift": 0.137
+    },
+    {
+      "id": 149919446,
+      "name": "unclassified",
+      "length": 15.067,
+      "peakLift": 0.181
+    },
+    {
+      "id": 149919448,
+      "name": "secondary",
+      "length": 10.707,
+      "peakLift": 0.111
+    },
+    {
+      "id": 75902838,
+      "name": "track",
+      "length": 13.736,
+      "peakLift": 0.143
+    },
+    {
+      "id": 81246708,
+      "name": "Strada Provinciale dei Rossi",
+      "length": 46.338,
+      "peakLift": 5.6
+    },
+    {
+      "id": 84001090,
+      "name": "track",
+      "length": 12.257,
+      "peakLift": 0.127
+    },
+    {
+      "id": 85490872,
+      "name": "Strada Provinciale dei Rossi",
+      "length": 13.279,
+      "peakLift": 0.138
+    },
+    {
+      "id": 89933094,
+      "name": "track",
+      "length": 14.455,
+      "peakLift": 0.15
+    },
+    {
+      "id": 89933097,
+      "name": "track",
+      "length": 13.592,
+      "peakLift": 0.141
+    },
+    {
+      "id": 150607884,
+      "name": "track",
+      "length": 9.268,
+      "peakLift": 0.111
+    },
+    {
+      "id": 160913790,
+      "name": "Autostrada dei Trafori",
+      "length": 18.325,
+      "peakLift": 5.6
+    },
+    {
+      "id": 160913793,
+      "name": "Autostrada dei Trafori",
+      "length": 17.219,
+      "peakLift": 5.6
+    },
+    {
+      "id": 163511859,
+      "name": "track",
+      "length": 12.224,
+      "peakLift": 0.127
+    },
+    {
+      "id": 163511860,
+      "name": "track",
+      "length": 12.846,
+      "peakLift": 0.133
+    },
+    {
+      "id": 164587642,
+      "name": "track",
+      "length": 7.469,
+      "peakLift": 0.09
+    },
+    {
+      "id": 319174365,
+      "name": "primary",
+      "length": 12.619,
+      "peakLift": 0.131
+    },
+    {
+      "id": 321842515,
+      "name": "track",
+      "length": 5.879,
+      "peakLift": 0.071
+    },
+    {
+      "id": 345626829,
+      "name": "track",
+      "length": 14.836,
+      "peakLift": 0.154
+    },
+    {
+      "id": 345626830,
+      "name": "track",
+      "length": 5.633,
+      "peakLift": 0.068
+    },
+    {
+      "id": 399546561,
+      "name": "service",
+      "length": 12.72,
+      "peakLift": 0.132
+    },
+    {
+      "id": 120396154,
+      "name": "Strada Pontestura",
+      "length": 69.394,
+      "peakLift": 0.833
+    },
+    {
+      "id": 313673131,
+      "name": "cycleway",
+      "length": 14.22,
+      "peakLift": 0.148
+    },
+    {
+      "id": 470681821,
+      "name": "track",
+      "length": 7.349,
+      "peakLift": 0.088
+    },
+    {
+      "id": 75510373,
+      "name": "unclassified",
+      "length": 13.774,
+      "peakLift": 0.143
+    },
+    {
+      "id": 75619008,
+      "name": "tertiary",
+      "length": 67.849,
+      "peakLift": 5.6
+    },
+    {
+      "id": 81246709,
+      "name": "Strada Provinciale dei Rossi",
+      "length": 36.129,
+      "peakLift": 5.6
+    },
+    {
+      "id": 81246712,
+      "name": "Strada Provinciale dei Rossi",
+      "length": 12.079,
+      "peakLift": 0.126
+    },
+    {
+      "id": 81361822,
+      "name": "secondary",
+      "length": 14.141,
+      "peakLift": 0.147
+    },
+    {
+      "id": 84001069,
+      "name": "unclassified",
+      "length": 74.944,
+      "peakLift": 5.6
+    },
+    {
+      "id": 84001072,
+      "name": "unclassified",
+      "length": 31.3,
+      "peakLift": 0.366
+    },
+    {
+      "id": 85480704,
+      "name": "track",
+      "length": 49.309,
+      "peakLift": 5.6
+    },
+    {
+      "id": 117473932,
+      "name": "unclassified",
+      "length": 21.435,
+      "peakLift": 0.245
+    },
+    {
+      "id": 161818690,
+      "name": "unclassified",
+      "length": 10.088,
+      "peakLift": 0.105
+    },
+    {
+      "id": 163035513,
+      "name": "track",
+      "length": 12.267,
+      "peakLift": 0.127
+    },
+    {
+      "id": 184362281,
+      "name": "track",
+      "length": 10.027,
+      "peakLift": 0.104
+    },
+    {
+      "id": 212703285,
+      "name": "unclassified",
+      "length": 14.677,
+      "peakLift": 0.153
+    },
+    {
+      "id": 224479336,
+      "name": "track",
+      "length": 10.086,
+      "peakLift": 0.105
+    },
+    {
+      "id": 275501986,
+      "name": "tertiary",
+      "length": 32.354,
+      "peakLift": 0.379
+    },
+    {
+      "id": 275501987,
+      "name": "tertiary",
+      "length": 26.128,
+      "peakLift": 0.314
+    },
+    {
+      "id": 313481499,
+      "name": "Autostrada dei Trafori",
+      "length": 42.46,
+      "peakLift": 0.502
+    },
+    {
+      "id": 313481501,
+      "name": "Autostrada dei Trafori",
+      "length": 43.348,
+      "peakLift": 0.512
+    },
+    {
+      "id": 317421174,
+      "name": "ex SS Casale - Valenza",
+      "length": 26.341,
+      "peakLift": 0.316
+    },
+    {
+      "id": 323660578,
+      "name": "track",
+      "length": 19.74,
+      "peakLift": 0.237
+    },
+    {
+      "id": 323660579,
+      "name": "track",
+      "length": 11.822,
+      "peakLift": 0.123
+    },
+    {
+      "id": 352406256,
+      "name": "track",
+      "length": 14.312,
+      "peakLift": 0.149
+    },
+    {
+      "id": 352406257,
+      "name": "path",
+      "length": 12.458,
+      "peakLift": 0.129
+    },
+    {
+      "id": 358343909,
+      "name": "track",
+      "length": 60.031,
+      "peakLift": 5.6
+    },
+    {
+      "id": 468005819,
+      "name": "service",
+      "length": 6.656,
+      "peakLift": 0.08
+    },
+    {
+      "id": 468005821,
+      "name": "track",
+      "length": 5.518,
+      "peakLift": 0.066
+    },
+    {
+      "id": 468005834,
+      "name": "track",
+      "length": 7.969,
+      "peakLift": 0.096
+    },
+    {
+      "id": 468005844,
+      "name": "track",
+      "length": 7.672,
+      "peakLift": 0.092
+    },
+    {
+      "id": 468005860,
+      "name": "track",
+      "length": 8.251,
+      "peakLift": 0.099
+    },
+    {
+      "id": 468005936,
+      "name": "ex SS Casale - Valenza",
+      "length": 8.624,
+      "peakLift": 0.103
+    },
+    {
+      "id": 534336776,
+      "name": "track",
+      "length": 10.872,
+      "peakLift": 0.113
+    },
+    {
+      "id": 534336782,
+      "name": "track",
+      "length": 6.832,
+      "peakLift": 0.082
+    },
+    {
+      "id": 534336787,
+      "name": "track",
+      "length": 4.525,
+      "peakLift": 0.054
+    },
+    {
+      "id": 534337067,
+      "name": "track",
+      "length": 8.757,
+      "peakLift": 0.105
+    },
+    {
+      "id": 81361823,
+      "name": "Viale Casale",
+      "length": 30.166,
+      "peakLift": 0.353
+    },
+    {
+      "id": 85490875,
+      "name": "track",
+      "length": 6.352,
+      "peakLift": 0.076
+    },
+    {
+      "id": 89668463,
+      "name": "residential",
+      "length": 34.311,
+      "peakLift": 0.401
+    },
+    {
+      "id": 161818692,
+      "name": "unclassified",
+      "length": 9.914,
+      "peakLift": 0.119
+    },
+    {
+      "id": 184362272,
+      "name": "ex SS Casale - Valenza",
+      "length": 14.534,
+      "peakLift": 0.151
+    },
+    {
+      "id": 237880470,
+      "name": "Cantone Chiesa",
+      "length": 5.526,
+      "peakLift": 0.066
+    },
+    {
+      "id": 464955808,
+      "name": "track",
+      "length": 8.963,
+      "peakLift": 0.108
+    },
+    {
+      "id": 468005825,
+      "name": "cycleway",
+      "length": 17.765,
+      "peakLift": 0.213
+    },
+    {
+      "id": 468005827,
+      "name": "track",
+      "length": 11.302,
+      "peakLift": 0.117
+    },
+    {
+      "id": 468005830,
+      "name": "service",
+      "length": 7.202,
+      "peakLift": 0.086
+    },
+    {
+      "id": 468005848,
+      "name": "track",
+      "length": 7.485,
+      "peakLift": 0.09
+    },
+    {
+      "id": 468005862,
+      "name": "service",
+      "length": 10.803,
+      "peakLift": 0.112
+    },
+    {
+      "id": 688047674,
+      "name": "track",
+      "length": 10.183,
+      "peakLift": 0.106
+    },
+    {
+      "id": 849203344,
+      "name": "unclassified",
+      "length": 5.504,
+      "peakLift": 0.066
+    }
+  ],
+  "tunnels": [
+    {
+      "id": 302743183,
+      "name": "Via del Ponte",
+      "type": "building_passage"
+    },
+    {
+      "id": 1209892569,
+      "name": "service",
+      "type": "building_passage"
+    },
+    {
+      "id": 422171920,
+      "name": "Via Finazzi",
+      "type": "building_passage"
+    },
+    {
+      "id": 1317174597,
+      "name": "Via Agostino Ubertis",
+      "type": "building_passage"
+    },
+    {
+      "id": 1317200300,
+      "name": "residential",
+      "type": "building_passage"
+    },
+    {
+      "id": 209604287,
+      "name": "service",
+      "type": "yes"
+    },
+    {
+      "id": 379083832,
+      "name": "service",
+      "type": "yes"
+    },
+    {
+      "id": 35402717,
+      "name": "primary",
+      "type": "yes"
+    },
+    {
+      "id": 91000042,
+      "name": "unclassified",
+      "type": "yes"
+    },
+    {
+      "id": 321834552,
+      "name": "Via Gazzina",
+      "type": "yes"
+    }
+  ],
+  "limits": [
+    {
+      "id": 42049893,
+      "name": "Strada Vecchia Pozzo Sant'Evasio",
+      "maxheight": "10"
+    },
+    {
+      "id": 80429243,
+      "name": "service",
+      "maxheight": "2.8"
+    },
+    {
+      "id": 125953480,
+      "name": "Strada Vecchia Pozzo Sant'Evasio",
+      "maxheight": "10"
+    },
+    {
+      "id": 1446967888,
+      "name": "service",
+      "maxheight": "3.4"
+    },
+    {
+      "id": 1446967889,
+      "name": "service",
+      "maxheight": "3.60"
+    },
+    {
+      "id": 1554851296,
+      "name": "service",
+      "maxheight": "4.5"
+    },
+    {
+      "id": 52508632,
+      "name": "Via Morano",
+      "maxheight": "3.6"
+    },
+    {
+      "id": 82209105,
+      "name": "Via del Ponte",
+      "maxheight": "2.6"
+    },
+    {
+      "id": 85194696,
+      "name": "Argine Malpensata",
+      "maxheight": "2.2"
+    },
+    {
+      "id": 162034437,
+      "name": "Autostrada dei Trafori",
+      "maxheight": "default"
+    },
+    {
+      "id": 313481500,
+      "name": "Autostrada dei Trafori",
+      "maxheight": "default"
+    },
+    {
+      "id": 321834552,
+      "name": "Via Gazzina",
+      "maxheight": "below_default"
+    }
+  ],
+  "checks": [
+    {
+      "upper": 60417626,
+      "lower": 80320768,
+      "oldRise": 0,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 5440111,
+      "lower": 70979228,
+      "oldRise": 0.018,
+      "estimatedClearance": 5.189
+    },
+    {
+      "upper": 45325954,
+      "lower": 83106867,
+      "oldRise": -0.012,
+      "estimatedClearance": 5.183
+    },
+    {
+      "upper": 45325954,
+      "lower": 219559802,
+      "oldRise": -0.018,
+      "estimatedClearance": 5.177
+    },
+    {
+      "upper": 45420600,
+      "lower": 70979231,
+      "oldRise": 0.029,
+      "estimatedClearance": 5.188
+    },
+    {
+      "upper": 45420604,
+      "lower": 70979231,
+      "oldRise": 0.027,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420605,
+      "lower": 70979228,
+      "oldRise": 0.001,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420609,
+      "lower": 5439312,
+      "oldRise": 0.022,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420609,
+      "lower": 5440110,
+      "oldRise": 0.006,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420609,
+      "lower": 27689266,
+      "oldRise": -0.001,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420616,
+      "lower": 5440110,
+      "oldRise": -0.003,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420616,
+      "lower": 45420602,
+      "oldRise": -0.028,
+      "estimatedClearance": 5.181
+    },
+    {
+      "upper": 45420616,
+      "lower": 46973148,
+      "oldRise": -0.016,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 52508633,
+      "lower": 62544613,
+      "oldRise": 0.207,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 60205577,
+      "lower": 70979228,
+      "oldRise": -0.012,
+      "estimatedClearance": 5.184
+    },
+    {
+      "upper": 70993882,
+      "lower": 192037821,
+      "oldRise": 0,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993882,
+      "lower": 192037821,
+      "oldRise": 0,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993886,
+      "lower": 440342764,
+      "oldRise": -0.039,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993887,
+      "lower": 35402690,
+      "oldRise": 0,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993896,
+      "lower": 440342764,
+      "oldRise": -0.037,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993899,
+      "lower": 82893396,
+      "oldRise": 0,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993900,
+      "lower": 440342764,
+      "oldRise": -0.034,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 70993920,
+      "lower": 70993922,
+      "oldRise": -0.004,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 80418865,
+      "lower": 5439312,
+      "oldRise": -0.144,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 80418865,
+      "lower": 82378172,
+      "oldRise": -0.08,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 163035452,
+      "lower": 87004928,
+      "oldRise": 0.039,
+      "estimatedClearance": 5.187
+    },
+    {
+      "upper": 163035454,
+      "lower": 84336280,
+      "oldRise": -0.017,
+      "estimatedClearance": 5.102
+    },
+    {
+      "upper": 163035504,
+      "lower": 87004928,
+      "oldRise": -0.004,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 163035512,
+      "lower": 84336280,
+      "oldRise": 0.028,
+      "estimatedClearance": 5.188
+    },
+    {
+      "upper": 34135273,
+      "lower": 371472513,
+      "oldRise": 0.452,
+      "estimatedClearance": 5.188
+    },
+    {
+      "upper": 34135273,
+      "lower": 307723620,
+      "oldRise": 0.439,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 34135276,
+      "lower": 307723620,
+      "oldRise": 0.448,
+      "estimatedClearance": 5.182
+    },
+    {
+      "upper": 34135276,
+      "lower": 371472513,
+      "oldRise": 0.373,
+      "estimatedClearance": 5.188
+    },
+    {
+      "upper": 135770744,
+      "lower": 371472513,
+      "oldRise": 0.449,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 135770744,
+      "lower": 307723620,
+      "oldRise": 0.406,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 45420619,
+      "lower": 97943916,
+      "oldRise": 0.039,
+      "estimatedClearance": 5.184
+    },
+    {
+      "upper": 45420621,
+      "lower": 97943916,
+      "oldRise": 0.037,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 82378168,
+      "lower": 159979413,
+      "oldRise": -0.104,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 82378168,
+      "lower": 468005795,
+      "oldRise": -0.1,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 82378168,
+      "lower": 83626379,
+      "oldRise": -0.195,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 82378173,
+      "lower": 83626379,
+      "oldRise": -0.179,
+      "estimatedClearance": 5.158
+    },
+    {
+      "upper": 82378173,
+      "lower": 159979413,
+      "oldRise": -0.177,
+      "estimatedClearance": 5.19
+    },
+    {
+      "upper": 82378173,
+      "lower": 468005795,
+      "oldRise": -0.169,
+      "estimatedClearance": 5.191
+    },
+    {
+      "upper": 81246708,
+      "lower": 81246684,
+      "oldRise": -0.01,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 81246708,
+      "lower": 313481502,
+      "oldRise": -0.014,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 160913790,
+      "lower": 134751852,
+      "oldRise": 0.001,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 160913793,
+      "lower": 134751852,
+      "oldRise": -0.003,
+      "estimatedClearance": 5.164
+    },
+    {
+      "upper": 75619008,
+      "lower": 162034437,
+      "oldRise": -0.12,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 75619008,
+      "lower": 313481500,
+      "oldRise": -0.076,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 81246709,
+      "lower": 89938665,
+      "oldRise": -0.007,
+      "estimatedClearance": 5.184
+    },
+    {
+      "upper": 81246709,
+      "lower": 163035501,
+      "oldRise": -0.002,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 84001069,
+      "lower": 81246684,
+      "oldRise": -0.082,
+      "estimatedClearance": 5.182
+    },
+    {
+      "upper": 84001069,
+      "lower": 313481502,
+      "oldRise": -0.031,
+      "estimatedClearance": 5.186
+    },
+    {
+      "upper": 85480704,
+      "lower": 81246684,
+      "oldRise": -0.111,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 85480704,
+      "lower": 313481502,
+      "oldRise": -0.163,
+      "estimatedClearance": 5.181
+    },
+    {
+      "upper": 358343909,
+      "lower": 162034437,
+      "oldRise": -0.227,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 358343909,
+      "lower": 313481500,
+      "oldRise": -0.231,
+      "estimatedClearance": 5.185
+    },
+    {
+      "upper": 80589203,
+      "lower": 35402717,
+      "oldRise": null,
+      "estimatedClearance": 4.905
+    },
+    {
+      "upper": 96062558,
+      "lower": 35402717,
+      "oldRise": null,
+      "estimatedClearance": 4.807
+    },
+    {
+      "upper": 45420620,
+      "lower": 91000042,
+      "oldRise": null,
+      "estimatedClearance": 4.761
+    },
+    {
+      "upper": 82378177,
+      "lower": 91000042,
+      "oldRise": null,
+      "estimatedClearance": 4.809
+    }
+  ]
+}

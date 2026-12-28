@@ -38,5 +38,13 @@ export function currentPlace(city: City, x: number, z: number): string {
       if(d<nearest){nearest=d;name=road.name;}
     }
   }
+  if(city.places) {
+    let best=750,locality='';
+    for(const place of city.places) {
+      const d=Math.hypot(place.point[0]-x,place.point[1]-z);
+      if(d<best){best=d;locality=place.name;}
+    }
+    if(locality)return name && name!==locality?locality+' · '+name:locality;
+  }
   return name;
 }

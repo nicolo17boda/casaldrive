@@ -7,7 +7,7 @@ export function buildMinimap(city: City) {
   const [left, top, right, bottom] = city.bounds;
   const width = right - left + padding * 2;
   const height = bottom - top + padding * 2;
-  const scale = Math.min(0.6, 2048 / Math.max(width, height));
+  const scale = Math.min(0.6, (city.places?4096:2048) / Math.max(width, height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
@@ -19,7 +19,7 @@ export function buildMinimap(city: City) {
   ctx.translate(-originX, -originZ);
   // Match the world's parks, squares and water before drawing buildings/roads.
   for (const area of city.areas) {
-    ctx.fillStyle = area.kind === 'water' ? '#83a6ad' : area.kind === 'green' ? '#a3b58a' : '#d4cebc';
+    ctx.fillStyle = area.field ? '#c1c393' : area.kind === 'water' ? '#83a6ad' : area.kind === 'green' ? '#a3b58a' : '#d4cebc';
     ctx.beginPath();
     for (const ring of [area.points, ...(area.holes ?? [])]) {
       ring.forEach(([x, z], i) => i ? ctx.lineTo(x, z) : ctx.moveTo(x, z));

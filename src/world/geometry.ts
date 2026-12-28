@@ -1,3 +1,4 @@
+import { tunnelCeiling } from '../geo/roadElevation';
 import type { arcadePlan } from './viaRoma';
 import { mapFacadeBays, alignStoreys } from './facades';
 import { BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Path, Shape } from "three";
@@ -20,14 +21,15 @@ export function shape(points: Point[], holes: Point[][] = []) {
 }
 
 /** Static 200 m batches retain courtyard holes and allow district-level culling. */
-export function buildingChunks(buildings: Building[], city: Pick<City, 'terrain'> = {}, arcades?:ReturnType<typeof arcadePlan>) {
+export function buildingChunks(buildings: Building[], city: Pick<City, 'terrain'|'places'> = {}, arcades?:ReturnType<typeof arcadePlan>) {
+  const span=city.places?1000:400;
   const chunks = new Map<string, BufferGeometry[]>();
   const walls = ["#d9c9ae", "#c5b49e", "#d4b494", "#c6bda9", "#e5d6be"].map(c => new Color(c));
   const roofs = ["#ad7158", "#96624f", "#bb8264", "#a97b65", "#b28b75"].map(c => new Color(c));
   for (const building of buildings) {
     const { base, bottom } = buildingFoundation(city, building);
     const arcade=arcades?.get(building);
-    const start=arcade?.ceiling ?? bottom;
+    const start=arcade?.ceiling ?? (building.groundParts?base+tunnelCeiling:bottom);
     let geometry: BufferGeometry = new ExtrudeGeometry(shape(building.points, building.holes), {
       depth: building.height + base - start, bevelEnabled: false,
     });
@@ -45,10 +47,10 @@ export function buildingChunks(buildings: Building[], city: Pick<City, 'terrain'
     alignStoreys(geometry, building, base);
     geometry.computeBoundingBox();
     const box = geometry.boundingBox!;
-    const key = `${Math.floor((box.min.x + box.max.x) / 400)},${Math.floor((box.min.z + box.max.z) / 400)}`;
+    const key = `${Math.floor((box.min.x + box.max.x) / span)},${Math.floor((box.min.z + box.max.z) / span)}`;
     const bucket = chunks.get(key) ?? [];
-    if(arcade) {
-      const shop=new ExtrudeGeometry(shape(arcade.ground,building.holes),{
+    for(const part of arcade?[{points:arcade.ground,holes:building.holes}]:building.groundParts??[]) {
+      const shop=new ExtrudeGeometry(shape(part.points,part.holes),{
         depth:start-bottom,bevelEnabled:false,
       }).rotateX(-Math.PI/2).translate(0,bottom,0);
       const uv=shop.getAttribute('uv');

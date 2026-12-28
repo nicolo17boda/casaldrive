@@ -1,3 +1,6 @@
+import { nearbySides, sideContact } from '../geo/bridgeSides';
+import { nearbyStructures, tunnelCeiling } from '../geo/roadElevation';
+import { terrainHeight } from '../geo/terrain';
 import type { Building, City, Point } from '../geo/types';
 import { buildingBounds, buildingIndex } from './spatialIndex';
 export function inside(x: number, z: number, points: Point[]) {
@@ -38,7 +41,7 @@ function intersectsCar(a: Point, b: Point) {
   return true;
 }
 
-export function vehicleCollides(x: number, z: number, yaw: number, buildings: Building[], worldBounds?: City['bounds']) {
+export function vehicleCollides(x: number, z: number, yaw: number, buildings: Building[], worldBounds?: City['bounds']):boolean {
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   const corners: Point[] = [];
   for (const side of [-1, 1]) for (const end of [-1, 1]) {
@@ -49,6 +52,7 @@ export function vehicleCollides(x: number, z: number, yaw: number, buildings: Bu
   return buildings.some(building => {
     const [left, top, right, bottom] = buildingBounds(building);
     if (x + RADIUS < left || x - RADIUS > right || z + RADIUS < top || z - RADIUS > bottom) return false;
+    if(building.groundParts)return vehicleCollides(x,z,yaw,building.groundParts);
     const holes = building.holes ?? [];
     if (corners.some(([u,v]) => inside(u,v,building.points) && !holes.some(hole => inside(u,v,hole)))) return true;
     const local = ([u,v]: Point): Point => [(u-x)*cos - (v-z)*sin, (u-x)*sin + (v-z)*cos];
@@ -57,10 +61,11 @@ export function vehicleCollides(x: number, z: number, yaw: number, buildings: Bu
   });
 }
 
-export interface MovingBody { x:number; z:number; yaw:number; halfWidth:number; halfLength:number }
+export interface MovingBody { y?:number; x:number; z:number; yaw:number; halfWidth:number; halfLength:number }
 /** Separating axes for two oriented vehicles. Dynamic bounds must never enter
  * the cached spatial index for buildings. */
-export function touchesVehicle(x:number,z:number,yaw:number,w:number,l:number,other:MovingBody) {
+export function touchesVehicle(x:number,z:number,yaw:number,w:number,l:number,other:MovingBody,y?:number) {
+  if(y!==undefined&&other.y!==undefined&&Math.abs(y-other.y)>2.1)return false;
   const dx=other.x-x,dz=other.z-z;
   if(dx*dx+dz*dz>36)return false;
   const a=Math.abs(Math.cos(yaw-other.yaw)),b=Math.abs(Math.sin(yaw-other.yaw));
@@ -71,7 +76,7 @@ export function touchesVehicle(x:number,z:number,yaw:number,w:number,l:number,ot
 }
 
 /** Sweep in short translation/rotation increments, retaining tangential movement. */
-export function moveVehicle(pose: { x: number; z: number; yaw: number }, dx: number, dz: number, turn: number, city: City, traffic:MovingBody[]=[]) {
+export function moveVehicle(pose: { y?:number; x: number; z: number; yaw: number }, dx: number, dz: number, turn: number, city: City, traffic:MovingBody[]=[]) {
   const steps = Math.max(1, Math.ceil((Math.hypot(dx,dz) + Math.abs(turn) * RADIUS) / 0.2));
   const sx = dx / steps, sz = dz / steps, syaw = turn / steps;
   let { x, z, yaw } = pose;
@@ -82,8 +87,28 @@ export function moveVehicle(pose: { x: number; z: number; yaw: number }, dx: num
     Math.min(x, x + dx) - RADIUS, Math.min(z, z + dz) - RADIUS,
     Math.max(x, x + dx) + RADIUS, Math.max(z, z + dz) + RADIUS,
   ]);
-  const blocked = (u: number,v: number,angle: number) => vehicleCollides(u,v,angle,candidates,city.bounds) ||
-    traffic.some(other=>touchesVehicle(u,v,angle,CAR_HALF_WIDTH,CAR_HALF_LENGTH,other));
+  for(const road of nearbyStructures(city.roads??[],x,z)) {
+    if(!road.tunnel||(pose.y??-Infinity)>terrainHeight(city,x,z)+tunnelCeiling)continue;
+    for(let i=1;i<road.points.length;i++) {
+      const [a,b]=road.points[i-1],[c,d]=road.points[i],len=Math.hypot(c-a,d-b);
+      if(!len)continue;
+      for(const side of [-1,1]) {
+        const offset=side*(road.width/2+0.5)/len;
+        const u=(b-d)*offset,v=(c-a)*offset;
+        candidates.push({id:road.id,height:tunnelCeiling,points:[[a+u,b+v],[c+u,d+v]]});
+      }
+    }
+  }
+  const blocked = (u:number,v:number,angle:number) => {
+    if(city.roads)for(const edge of nearbySides(city.roads,u,v)) {
+      if(!sideContact(edge,u,pose.y??terrainHeight(city,u,v),v,RADIUS,1.55))continue;
+      const cos=Math.cos(angle),sin=Math.sin(angle);
+      const local=([a,b]:Point):Point=>[(a-u)*cos-(b-v)*sin,(a-u)*sin+(b-v)*cos];
+      if(intersectsCar(local(edge.a),local(edge.b)))return true;
+    }
+    return vehicleCollides(u,v,angle,candidates,city.bounds) ||
+      traffic.some(other=>touchesVehicle(u,v,angle,CAR_HALF_WIDTH,CAR_HALF_LENGTH,other,pose.y));
+  };
   for (let i = 0; i < steps; i++) {
     const previousX = x, previousZ = z;
     if (!blocked(x + sx, z + sz, yaw + syaw)) {

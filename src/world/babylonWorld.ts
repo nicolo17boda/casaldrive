@@ -1,3 +1,4 @@
+import { vineTexture, vineUV } from './vineyards';
 import { arcadeGeometry, arcadePlan } from './viaRoma';
 import { historicGeometry, isCastle, isDuomo } from './historicCentre';
 import { brickPixels, civicTowerGeometry, isCivicTower } from './civicTower';
@@ -12,13 +13,13 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Material } from '@babylonjs/core/Materials/material';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
-import { ShapeGeometry, type BufferGeometry } from 'three';
+import { Float32BufferAttribute, ShapeGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingChunks, shape } from './geometry';
 import { roadFootprints } from './roadFootprints';
 import { roadsGeometry } from './roadsGeometry';
 import { roadRelief } from '../geo/roadElevation';
-import { bumpGeometry, bridgeEdges, bridgeDeckGeometry } from './roadReliefGeometry';
+import { tunnelShell, bumpGeometry, bridgeEdges, bridgeDeckGeometry } from './roadReliefGeometry';
 import { surfaceMaterials } from './surfaceMaterials';
 import { roadSurface, surfaceKind, type SurfaceKind } from '../geo/surfaces';
 import type { City } from '../geo/types';
@@ -32,12 +33,14 @@ export function material(scene: Scene, name: string, color: string) {
 }
 
 /** Keep the proven polygon triangulation, uploading its buffers to Babylon once. */
-export function geometryMesh(scene: Scene, name: string, geometry: BufferGeometry) {
+export function geometryMesh(scene: Scene, name: string, geometry: BufferGeometry, compact=true) {
   // Merge only vertices whose complete attributes match: roof/wall normals and
   // colors remain separate, so sharp edges and courtyard geometry are preserved.
-  const compact = mergeVertices(geometry, 1e-6);
-  geometry.dispose();
-  geometry = compact;
+  if(compact) {
+    const merged=mergeVertices(geometry,1e-6);
+    geometry.dispose();
+    geometry=merged;
+  }
   const mesh = new Mesh(name, scene);
   // Three's buffers have right-handed, counterclockwise triangles; Babylon's
   // procedural primitives use the opposite convention even in a RH scene.
@@ -49,7 +52,12 @@ export function geometryMesh(scene: Scene, name: string, geometry: BufferGeometr
   const uv = geometry.getAttribute('uv');
   if (uv) vertices.uvs = Float32Array.from(uv.array);
   const IndexArray = positions.count <= 65536 ? Uint16Array : Uint32Array;
-  vertices.indices = IndexArray.from(geometry.index!.array);
+  if(geometry.index)vertices.indices=IndexArray.from(geometry.index.array);
+  else {
+    const indices=new IndexArray(positions.count);
+    for(let i=0;i<indices.length;i++)indices[i]=i;
+    vertices.indices=indices;
+  }
   const colors = geometry.getAttribute('color');
   if (colors) {
     const rgba = new Float32Array(colors.count * 4);
@@ -79,28 +87,41 @@ export function createCityWorld(scene: Scene, city: City) {
   ground.doNotSyncBoundingInfo = true;
   ground.receiveShadows = true;
   const areaMaterials = {
+    vineyard: material(scene,'vineyard','#ffffff'),
     green: material(scene, 'green', '#7f9569'),
     water: material(scene, 'water', '#83a6ad'),
   };
   const getSurface=surfaceMaterials(scene);
+  if(city.areas.some(a=>a.field==='vineyard'))areaMaterials.vineyard.diffuseTexture=vineTexture(scene);
   if(city.areas.some(area=>area.kind==='green')) {
     areaMaterials.green.diffuseTexture=getSurface('grass').diffuseTexture;
     areaMaterials.green.diffuseColor.set(1,1,1);
     areaMaterials.green.specularColor.set(0.01,0.01,0.01);
   }
-  const areaBatches = new Map<string, { kind: 'green'|'water'|SurfaceKind; parts: BufferGeometry[] }>();
+  const areaSpan=city.places?1200:400;
+  const crops=[[1.18,1.02,0.65],[1.24,0.91,0.64],[1.05,1.11,0.72],[0.92,1.01,0.66],[1.13,0.97,0.85]];
+  const areaBatches = new Map<string, { kind: 'green'|'water'|'vineyard'|SurfaceKind; parts: BufferGeometry[] }>();
   for (const area of city.areas) {
     let geometry: BufferGeometry = new ShapeGeometry(shape(area.points, area.holes));
     geometry.rotateX(-Math.PI / 2);
-    geometry.translate(0, 0.025, 0);
+    const offset=area.field?0.012:0.025;
+    geometry.translate(0, offset, 0);
     const positions=geometry.getAttribute('position'),uv=geometry.getAttribute('uv');
     for(let i=0;i<positions.count;i++)uv.setXY(i,positions.getX(i)/4,positions.getZ(i)/4);
-    geometry = conformToTerrain(geometry, city, 0.025);
+    geometry = conformToTerrain(geometry, city, offset);
+    if(area.field==='vineyard')vineUV(geometry,area.points);
+    else if(area.kind==='green' && city.places) {
+      const tint=area.field==='orchard'?[0.69,0.92,0.75]:
+        area.field?crops[Math.abs(area.id)%crops.length]:[1,1,1];
+      const count=geometry.getAttribute('position').count,colors=new Float32Array(count*3);
+      for(let i=0;i<count;i++)colors.set(tint,i*3);
+      geometry.setAttribute('color',new Float32BufferAttribute(colors,3));
+    }
     geometry.computeBoundingBox();
     const bounds = geometry.boundingBox!;
-    // Same 200 m grid as buildings; retain useful frustum culling when driving.
-    const kind=area.kind==='square'?surfaceKind(area.surface,area.parking?'asphalt':'paving'):area.kind;
-    const key = `${kind}-${Math.floor((bounds.min.x + bounds.max.x) / 400)},${Math.floor((bounds.min.z + bounds.max.z) / 400)}`;
+    // Coarser rural batches keep the regional overview affordable.
+    const kind=area.field==='vineyard'?'vineyard':area.kind==='square'?surfaceKind(area.surface,area.parking?'asphalt':'paving'):area.kind;
+    const key = `${kind}-${Math.floor((bounds.min.x + bounds.max.x) / areaSpan)},${Math.floor((bounds.min.z + bounds.max.z) / areaSpan)}`;
     const batch = areaBatches.get(key) ?? { kind, parts: [] };
     batch.parts.push(geometry);
     areaBatches.set(key, batch);
@@ -109,36 +130,48 @@ export function createCityWorld(scene: Scene, city: City) {
     const merged = mergeGeometries(parts, false)!;
     parts.forEach(part => part.dispose());
     const mesh = geometryMesh(scene, `areas-${key}`, merged);
-    mesh.material = kind === 'green' ? areaMaterials.green
+    mesh.material = kind === 'vineyard' ? areaMaterials.vineyard : kind === 'green' ? areaMaterials.green
       : kind === 'water' ? areaMaterials.water : getSurface(kind);
   }
-  // Concrete shoulders make source-backed bridge decks visible over water.
-  const shoulders=city.roads.filter(r=>r.bridge).map(road=>bridgeDeckGeometry(city,road,true));
-  if (shoulders.length) {
-    const deck=mergeGeometries(shoulders,false)!;
-    shoulders.forEach(g=>g.dispose());
-    geometryMesh(scene, 'bridge-decks', deck).material = material(scene, 'bridge-concrete', '#acb3b5');
+  const tunnels=city.roads.filter(r=>r.tunnel).flatMap(r=>tunnelShell(city,r));
+  if(tunnels.length) {
+    const shell=mergeGeometries(tunnels,false)!;
+    tunnels.forEach(g=>g.dispose());
+    geometryMesh(scene,'tunnel-shells',shell).material=material(scene,'tunnel-concrete','#82847f');
   }
   const footprints=roadFootprints(city);
-  const roadBatches=new Map<SurfaceKind,City['roads']>();
+  const roadBatches=new Map<string,{kind:SurfaceKind;roads:City['roads']}>();
   for(const road of city.roads) {
-    const kind=roadSurface(city,road),batch=roadBatches.get(kind)??[];
-    batch.push(road);roadBatches.set(kind,batch);
+    const kind=roadSurface(city,road),mid=road.points[Math.floor(road.points.length/2)];
+    const key=city.places?`${kind}-${Math.floor(mid[0]/1000)},${Math.floor(mid[1]/1000)}`:kind;
+    const batch=roadBatches.get(key)??{kind,roads:[]};
+    batch.roads.push(road);roadBatches.set(key,batch);
   }
-  for(const [kind,roads] of roadBatches) {
+  for(const [key,{kind,roads}] of roadBatches) {
     // Rendering classification does not alter drivable flags or vehicle physics.
     const subset={...city,roads};
-    geometryMesh(scene,`roads-${kind}`,roadsGeometry(subset,undefined,footprints)).material=getSurface(kind);
+    geometryMesh(scene,`roads-${key}`,roadsGeometry(subset,undefined,footprints)).material=getSurface(kind);
   }
   for(const bump of roadRelief(city).bumps)
     geometryMesh(scene,`bump-${bump.id}`,bumpGeometry(city,bump)).material=getSurface(roadSurface(city,bump.road));
   const concrete=material(scene,'bridge-edges','#a4a6a2'),metal=material(scene,'bridge-railings','#81898a');
+  const deckMaterial=material(scene,'bridge-concrete','#acb3b5');
+  const sections=new Map<string,City['roads']>();
   for(const road of roadRelief(city).bridges) {
-    const parts=bridgeEdges(city,road);
-    for(const [name,geometries,surface] of [['edge',parts.concrete,concrete],['rail',parts.metal,metal]] as const) {
+    const [x,z]=road.points[Math.floor(road.points.length/2)];
+    const key=Math.floor(x/1000)+','+Math.floor(z/1000);
+    if(!sections.has(key))sections.set(key,[]);
+    sections.get(key)!.push(road);
+  }
+  for(const [key,roads] of sections) {
+    const parts=roads.map(road=>bridgeEdges(city,road));
+    const decks=roads.map(road=>bridgeDeckGeometry(city,road,true));
+    for(const [name,geometries,surface] of [
+      ['deck',decks,deckMaterial],['edge',parts.flatMap(p=>p.concrete),concrete],
+      ['rail',parts.flatMap(p=>p.metal),metal]] as const) {
       if(!geometries.length)continue;
       const merged=mergeGeometries(geometries,false)!;geometries.forEach(g=>g.dispose());
-      geometryMesh(scene,`bridge-${name}-${road.id}`,merged).material=surface;
+      geometryMesh(scene,`bridge-${name}-${key}`,merged).material=surface;
     }
   }
   const buildings = material(scene, 'buildings-material', '#ffffff');

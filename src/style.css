@@ -594,3 +594,35 @@ footer {
   background: #19322e;
   color: #ffbf94;
 }
+.frame-stats {
+  position: fixed;
+  top: 16%;
+  left: 2%;
+  z-index: 80;
+  padding: 9px 13px;
+  border-radius: 6px;
+  background: #10201ee8;
+  color: #fff4d8;
+  font: 12px/1.6 ui-monospace, monospace;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.menu { max-height: 94dvh; overflow-y: auto; }
+.departure {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:12px;
+  color:#f5cfad;
+}
+.departure select {
+  min-width:0;
+  max-width:76%;
+  padding:10px 12px;
+  color:#fff9ec;
+  background:#19322e;
+  border:1px solid #ffffff40;
+  border-radius:7px;
+  font:inherit;
+}
