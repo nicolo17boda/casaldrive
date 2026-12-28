@@ -1,5 +1,40 @@
 # CasalDrive
 
+## Traffico urbano — 28 dicembre 2026
+
+Durante la guida circolano 44 veicoli su 12 percorsi chiusi ricavati dalla
+rete locale. Un percorso passa da Via Alessandria, vicino alla partenza.
+La pausa e Vista città sospendono il movimento. Il ciclo dei semafori segue
+l’orologio e viene condiviso fra le luci e i conducenti.
+
+I percorsi collegano vertici stradali comuni, rispettano i sensi unici
+e tengono conto delle corsie di sosta. Sono esclusi i ponti, le aree
+pedonali e i tratti troppo stretti. I conducenti rallentano nelle curve,
+davanti alle code, agli stop e alle precedenze mappate. Il sistema usa
+collisioni fra veicoli, senza simulare danni o sorpassi. I flussi e le
+priorità sono semplificati e non rappresentano dati di traffico in tempo reale.
+
+## Auto in sosta — 28 dicembre 2026
+
+Per vedere i parcheggi dalla panoramica scegli «Vista città» e «Piazza Castello».
+Le auto occupano una parte degli stalli stimati della piazza e delle fasce di
+sosta parallela indicate su Via Candido Poggio, Viale Giovanni Giolitti,
+Viale Morozzo San Michele e Via Giovanni Lanza. La disposizione è simulata,
+ripetibile a ogni avvio e indipendente dall'ora reale.
+
+Tre sagome e dieci tinte condividono sei mesh tramite istanze Babylon.js.
+I veicoli fermi seguono la pendenza del terreno. Le loro impronte vengono
+aggiunte alle collisioni di guida e della telecamera solo nella scena di gioco.
+
+## Via Roma — 28 dicembre 2026
+
+In «Vista città» scegli «Via Roma» per guardare lungo il tratto pedonale fra
+i Portici Lunghi e i Portici Corti Romeo Giovannacci. I percorsi OSM 81073850
+e 81073846 e i contorni di sette edifici provengono dai dati locali.
+Profondità, campate, finiture e vetrine sono ricostruzioni indicative.
+Le luci sotto i portici seguono il ciclo giorno e notte. I passaggi sono
+pedonali e le collisioni dell’auto conservano i perimetri originari.
+
 ## Centro storico — 27 dicembre 2026
 
 Il selettore di Vista città permette di visitare il Castello dei Paleologi,

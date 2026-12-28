@@ -1,3 +1,7 @@
+import { trafficRoutes } from '../world/trafficRoutes';
+import { createTraffic } from './traffic';
+import { parkedPlan } from '../world/parkedPlan';
+import { createParkedCars, createMovingCars } from '../world/parkedCars';
 import { views, type Landmark } from '../world/landmarks';
 import { treePlan } from '../world/treePlan';
 import { createTrees } from '../world/trees';
@@ -75,7 +79,15 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
   yield 'streets' as const;
   const layout=streetPlan(initial.city);
   const street = createStreetFurniture(scene, initial.city, layout);
-  createTrees(scene,treePlan(initial.city,layout));
+  const trees=treePlan(initial.city,layout);
+  createTrees(scene,trees);
+  const parked=parkedPlan(initial.city,layout,trees);
+  createParkedCars(scene,parked);
+  // Only driving and camera collision queries need the additional footprints.
+  const collisionCity=parked.length?{...initial.city,
+    buildings:[...initial.city.buildings,...parked.map(c=>c.obstacle)]}:initial.city;
+  const traffic=createTraffic(collisionCity,trafficRoutes(collisionCity,layout),initial.vehicle);
+  const drawTraffic=createMovingCars(scene,traffic.cars);
   const headlights=new SpotLight('headlights',Vector3.Zero(),new Vector3(0,-0.08,-1),0.9,2,scene);
   headlights.diffuse=Color3.FromHexString('#f0f3ff');headlights.range=65;headlights.intensity=0;
   for(const surface of scene.materials) {
@@ -121,7 +133,7 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
     shadows.bias = 0.001;
     shadows.normalBias = 0.08;
     for (const mesh of scene.meshes) {
-      if (mesh.name.startsWith('buildings-') || mesh.name.startsWith('trees-') || mesh.isDescendantOf(car)) {
+      if (mesh.name.startsWith('buildings-') || mesh.name.startsWith('traffic-') || mesh.name.startsWith('parked-') || mesh.name.startsWith('trees-') || mesh.isDescendantOf(car)) {
         shadows.addShadowCaster(mesh, false);
         mesh.receiveShadows = true;
       }
@@ -165,6 +177,7 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
       if (cameraMode === 3) {
         overview.inertialAlphaOffset=overview.inertialBetaOffset=overview.inertialRadiusOffset=0;
         overview.inertialPanningX=overview.inertialPanningY=0;
+        overview.upperBetaLimit=focus==='roma'?Math.PI/2-0.02:Math.PI/2.4;
         overview.lowerRadiusLimit=focus?9:40;
         overview.minZ=focus?0.35:5;
       }
@@ -196,10 +209,11 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
       }
       attached = interactive;
     }
-    const pose = motion.advance(vehicle, delta, paused || cameraMode === 3, () => {
-      stepVehicle(vehicle, controls, FIXED_STEP, city);
-    });
     const now = new Date();
+    const pose = motion.advance(vehicle, delta, paused || cameraMode === 3, () => {
+      traffic.step(FIXED_STEP,now.getTime()/1000,vehicle);
+      stepVehicle(vehicle, controls, FIXED_STEP, collisionCity,traffic.cars);
+    });
     const dayNightEnabled = props.dayNightEnabled ?? true;
     if(dayNightEnabled !== previousDayNight || Math.abs(now.getTime()-lastSunUpdate)>=1000) {
       if(dayNightEnabled !== previousDayNight) thawMaterials();
@@ -209,7 +223,7 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
         : { direction: [-0.45,-0.82,-0.35] as [number,number,number], altitude:55, sun:1, day:1, night:0 };
       night=light.night;
       for(const m of landmarks) {
-        const glow=night*(m.name==='tower-stone'?0.55:0.31);
+        const glow=night*(m.name==='shop-glass'?0.94:m.name==='tower-stone'?0.55:0.31);
         m.emissiveColor.set(glow,glow*0.76,glow*0.47);
       }
       sun.direction.set(...light.direction);
@@ -220,6 +234,8 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
       scene.clearColor=new Color4(sky.r,sky.g,sky.b,1);scene.fogColor=sky;
     }
     scene.shadowsEnabled=cameraMode!==3 && night<0.99;
+    traffic.align();
+    drawTraffic(night);
     street.update(now,night,new Vector3(pose.x,pose.y,pose.z));
     headlights.position.set(pose.x-Math.sin(pose.yaw)*1.8,pose.y+0.75,pose.z-Math.cos(pose.yaw)*1.8);
     headlights.direction.set(-Math.sin(pose.yaw),-0.10,-Math.cos(pose.yaw));
@@ -249,7 +265,7 @@ export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canv
       Vector3.LerpToRef(smoothTarget, target, damping, smoothTarget);
     }
     anchor.set(pose.x, pose.y + 1.8, pose.z);
-    const travel = cameraTravelFraction(anchor, chase.position, city);
+    const travel = cameraTravelFraction(anchor, chase.position, collisionCity);
     Vector3.LerpToRef(anchor, chase.position, travel, chase.position);
     chase.setTarget(smoothTarget);
   }

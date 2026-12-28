@@ -23,11 +23,13 @@ export interface Strip {
   ramps?: Point[];
 }
 export interface StreetProp { roundabout?: boolean; bridge?: Road; kind: 'lamp'|'signal'|'stop'|'yield'|'crossing'; point: Point; tx: number; tz: number; id: number; estimated: boolean; phase?: 0|1 }
-export interface StreetPlan { markings: Strip[]; sidewalks: Strip[]; props: StreetProp[] }
+export interface ParkingBay { point:Point; tx:number; tz:number; roadId:number; parallel:boolean }
+export interface StreetPlan { parking?: ParkingBay[]; markings: Strip[]; sidewalks: Strip[]; props: StreetProp[] }
 interface Segment { road: Road; index: number; start: number; a: Point; b: Point; length: number; tx: number; tz: number }
 const oneWay = (t: Record<string,string>) => ['yes','1','-1','true'].includes(t.oneway) || (t.junction==='roundabout' && t.oneway!=='no');
 
 export function streetPlan(city: City): StreetPlan {
+  const parking:ParkingBay[]=[];
   const plan:StreetPlan={markings:[],sidewalks:[],props:[]};
   if(!city.streetDetails) return plan;
   const tags=city.streetDetails.roads;
@@ -127,6 +129,17 @@ export function streetPlan(city: City): StreetPlan {
     }
     for(const side of [-1,1]) {
       const sideName=side===1?'right':'left';
+      if(!bridge && !ring && parkingWidth(t,sideName) && moving>=lanes*2.5) {
+        const offset=side*(s.road.width/2-1);
+        const direction=oneWay(t)?(t.oneway==='-1'?-1:1):side;
+        // Reserve both ends of each segment for turns, driveways and junctions.
+        for(let d=6;d<=s.length-6;d+=6.2) {
+          const point=at(s,d,offset);
+          if(![-2,0,2].every(k=>clear(at(s,d+k,offset),1.6,s.road)))continue;
+          if(roadCrossings.some(p=>Math.hypot(p[0]-point[0],p[1]-point[1])<8))continue;
+          parking.push({point,tx:s.tx*direction,tz:s.tz*direction,roadId:s.road.id,parallel:true});
+        }
+      }
       const specific=t[`sidewalk:${sideName}`]??t['sidewalk:both'];
       const inferred=!specific && !t.sidewalk && urban && !ring && t.lit!=='no' &&
         (t.lit==='yes' || s.road.highway==='residential') && paintableSurface(roadSurface(city,s.road));
@@ -301,6 +314,7 @@ export function streetPlan(city: City): StreetPlan {
     const p:Point=[point[0]-tz*(s.road.width/2+0.65)-tx*1.5,point[1]+tx*(s.road.width/2+0.65)-tz*1.5];
     if(clear(p,0.25,s.road))plan.props.push({kind,bridge,point:p,tx,tz,id:node.id,estimated:false});
   }
-  plan.markings.push(...piazzaParking(city,clear));
+  plan.markings.push(...piazzaParking(city,clear,parking));
+  if(parking.length)plan.parking=parking;
   return plan;
 }

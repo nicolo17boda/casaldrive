@@ -1,3 +1,4 @@
+import { arcadeGeometry, arcadePlan } from './viaRoma';
 import { historicGeometry, isCastle, isDuomo } from './historicCentre';
 import { brickPixels, civicTowerGeometry, isCivicTower } from './civicTower';
 import { towerClock } from './towerClock';
@@ -175,7 +176,18 @@ export function createCityWorld(scene: Scene, city: City) {
       geometryMesh(scene,'buildings-tower-clock',dials).material=clock;
     }
   }
-  for (const { key, geometry } of buildingChunks(city.buildings.filter(b=>b!==tower && !historic.includes(b)), city)) {
+  const arcades=arcadePlan(city);
+  if(arcades.size) {
+    const {stone,glass,floor}=arcadeGeometry(city,arcades);
+    geometryMesh(scene,'buildings-arcade',stone).material=material(scene,'arcade-stone','#ffffff');
+    geometryMesh(scene,'arcade-floor',floor).material=getSurface('paving');
+    const windows=material(scene,'shop-glass','#ffffff');
+    windows.specularColor.set(0.35,0.4,0.42);
+    windows.linkEmissiveWithDiffuse=true;
+    geometryMesh(scene,'shop-windows',glass).material=windows;
+    landmarkMaterials.push(windows);
+  }
+  for (const { key, geometry } of buildingChunks(city.buildings.filter(b=>b!==tower && !historic.includes(b)), city, arcades)) {
     geometryMesh(scene, `buildings-${key}`, geometry).material = buildings;
   }
   return landmarkMaterials;

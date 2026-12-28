@@ -57,8 +57,21 @@ export function vehicleCollides(x: number, z: number, yaw: number, buildings: Bu
   });
 }
 
+export interface MovingBody { x:number; z:number; yaw:number; halfWidth:number; halfLength:number }
+/** Separating axes for two oriented vehicles. Dynamic bounds must never enter
+ * the cached spatial index for buildings. */
+export function touchesVehicle(x:number,z:number,yaw:number,w:number,l:number,other:MovingBody) {
+  const dx=other.x-x,dz=other.z-z;
+  if(dx*dx+dz*dz>36)return false;
+  const a=Math.abs(Math.cos(yaw-other.yaw)),b=Math.abs(Math.sin(yaw-other.yaw));
+  return Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))<=w+a*other.halfWidth+b*other.halfLength &&
+    Math.abs(dx*Math.sin(yaw)+dz*Math.cos(yaw))<=l+b*other.halfWidth+a*other.halfLength &&
+    Math.abs(dx*Math.cos(other.yaw)-dz*Math.sin(other.yaw))<=other.halfWidth+a*w+b*l &&
+    Math.abs(dx*Math.sin(other.yaw)+dz*Math.cos(other.yaw))<=other.halfLength+b*w+a*l;
+}
+
 /** Sweep in short translation/rotation increments, retaining tangential movement. */
-export function moveVehicle(pose: { x: number; z: number; yaw: number }, dx: number, dz: number, turn: number, city: City) {
+export function moveVehicle(pose: { x: number; z: number; yaw: number }, dx: number, dz: number, turn: number, city: City, traffic:MovingBody[]=[]) {
   const steps = Math.max(1, Math.ceil((Math.hypot(dx,dz) + Math.abs(turn) * RADIUS) / 0.2));
   const sx = dx / steps, sz = dz / steps, syaw = turn / steps;
   let { x, z, yaw } = pose;
@@ -69,7 +82,8 @@ export function moveVehicle(pose: { x: number; z: number; yaw: number }, dx: num
     Math.min(x, x + dx) - RADIUS, Math.min(z, z + dz) - RADIUS,
     Math.max(x, x + dx) + RADIUS, Math.max(z, z + dz) + RADIUS,
   ]);
-  const blocked = (u: number,v: number,angle: number) => vehicleCollides(u,v,angle,candidates,city.bounds);
+  const blocked = (u: number,v: number,angle: number) => vehicleCollides(u,v,angle,candidates,city.bounds) ||
+    traffic.some(other=>touchesVehicle(u,v,angle,CAR_HALF_WIDTH,CAR_HALF_LENGTH,other));
   for (let i = 0; i < steps; i++) {
     const previousX = x, previousZ = z;
     if (!blocked(x + sx, z + sz, yaw + syaw)) {

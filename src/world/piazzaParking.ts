@@ -1,9 +1,9 @@
 import type { City, Point } from '../geo/types';
 import { inside } from '../game/collision';
-import type { Strip } from './streetPlan';
+import type { ParkingBay, Strip } from './streetPlan';
 
 // Estimated perpendicular bays along the mapped service aisles in Piazza Castello.
-export function piazzaParking(city:City,clear:(p:Point,r:number)=>boolean) {
+export function piazzaParking(city:City,clear:(p:Point,r:number)=>boolean,parking:ParkingBay[]=[]) {
   const lots=city.areas.filter(a=>a.parking && [4703602,53775143].includes(a.id));
   const paint:Strip[]=[];
   if(!lots.length)return paint;
@@ -31,6 +31,7 @@ export function piazzaParking(city:City,clear:(p:Point,r:number)=>boolean) {
           if(!joined)divider(start);
           divider(start+2.5);
           paint.push({kind:'parking',point:at(start+1.25,8),tx,tz,length:2.4,width:0.1});
+          parking.push({point:center,tx:-side*tz,tz:side*tx,roadId:road.id,parallel:false});
           row.push(center);
           joined=true;
         }

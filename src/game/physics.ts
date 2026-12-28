@@ -1,4 +1,4 @@
-import { inside, moveVehicle } from "./collision";
+import { inside, moveVehicle, type MovingBody } from "./collision";
 export { inside } from "./collision";
 import type { Building, City } from "../geo/types";
 import { buildingBounds } from './spatialIndex';
@@ -99,6 +99,7 @@ export function stepVehicle(
   c: Controls,
   dt: number,
   city: City,
+  traffic: MovingBody[] = [],
 ) {
   if (!Number.isFinite(dt) || dt <= 0) return;
   const steer = Number(c.left) - Number(c.right);
@@ -150,7 +151,7 @@ export function stepVehicle(
   s.vx += cos * correction;
   s.vz -= sin * correction;
   s.lateralAcceleration = correction / dt;
-  const moved = moveVehicle(s, s.vx * dt, s.vz * dt, turn, city);
+  const moved = moveVehicle(s, s.vx * dt, s.vz * dt, turn, city, traffic);
   if (moved.collision && dt > 0) {
     s.vx = (moved.x - s.x) / dt;
     s.vz = (moved.z - s.z) / dt;

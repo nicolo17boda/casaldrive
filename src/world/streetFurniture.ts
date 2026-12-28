@@ -12,6 +12,7 @@ import { stripGeometry, kerbGeometry } from './streetGeometry';
 import { pavingTexture } from './paving';
 import { geometryMesh, material } from './babylonWorld';
 import { streetLighting } from './streetLighting';
+import { signalState } from './signalState';
 import { streetPlan } from './streetPlan';
 
 export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(city)) {
@@ -144,10 +145,9 @@ export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(
   for(const m of field.materials)if(!mutable.includes(m))mutable.push(m);
   function update(now:Date,night:number,focus:Vector3) {
     const nearby=field.update(focus,night);
-    const cycle=((now.getTime()/1000)%64+64)%64;
     for(const phase of [0,1] as const) {
-      const local=(cycle+phase*32)%64;
-      const green=local<26, amber=local>=26 && local<30;
+      const state=signalState(now.getTime()/1000,phase);
+      const green=state==='green',amber=state==='amber';
       surfaces[`r${phase}`].emissiveColor.set(!green&&!amber?1:0.03,0.005,0.005);
       surfaces[`a${phase}`].emissiveColor.set(amber?1:0.03,amber?0.55:0.01,0);
       surfaces[`g${phase}`].emissiveColor.set(0.005,green?0.9:0.02,green?0.22:0.005);
