@@ -1,19 +1,20 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, CircleGeometry, PlaneGeometry } from 'three';
+import { bridgeHeight } from '../geo/roadElevation';
+import { BoxGeometry, BufferGeometry, CylinderGeometry, CircleGeometry, PlaneGeometry, RingGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Scene } from '@babylonjs/core/scene';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { SpotLight } from '@babylonjs/core/Lights/spotLight';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import type { City } from '../geo/types';
+import type { City, Point } from '../geo/types';
 import { terrainHeight } from '../geo/terrain';
 import { stripGeometry, kerbGeometry } from './streetGeometry';
 import { pavingTexture } from './paving';
 import { geometryMesh, material } from './babylonWorld';
+import { streetLighting } from './streetLighting';
 import { streetPlan } from './streetPlan';
 
-export function createStreetFurniture(scene: Scene, city: City) {
-  const plan=streetPlan(city);
+export function createStreetFurniture(scene: Scene, city: City, plan=streetPlan(city)) {
   const surfaces={
     paint:material(scene,'road-paint','#eee9d9'), sidewalk:material(scene,'sidewalk','#d1cec6'),
     kerb:material(scene,'kerb','#c9c7bc'), blue:material(scene,'sign-blue','#1767ac'),
@@ -43,29 +44,59 @@ export function createStreetFurniture(scene: Scene, city: City) {
     const batch=batches.get(id)??{key,parts:[]};batch.parts.push(g.index?g.toNonIndexed():g);
     if(g.index)g.dispose();batches.set(id,batch);
   };
-  for(const s of plan.markings)add('paint',stripGeometry(s,city),...s.point);
-  for(const s of plan.sidewalks) {
-    const top=stripGeometry(s,city,true);
-    add('kerb',kerbGeometry(s,city,top),...s.point);
-    add('sidewalk',top,...s.point);
+  function flush() {
+    for(const [id,batch] of batches) {
+      const geometry=mergeGeometries(batch.parts,false)!;
+      batch.parts.forEach(p=>p.dispose());
+      geometryMesh(scene,`street-${id}`,geometry).material=surfaces[batch.key];
+    }
+    batches.clear();
+  }
+  // Release intermediate Three buffers per district before preparing the next.
+  const districts=new Map<string,typeof plan.markings>();
+  const district=([x,z]:Point)=>Math.floor(x/200)+','+Math.floor(z/200);
+  for(const list of [plan.markings,plan.sidewalks])for(const s of list) {
+    const key=district(s.point),strips=districts.get(key)??[];
+    strips.push(s);
+    districts.set(key,strips);
+  }
+  for(const strips of districts.values()) {
+    for(const s of strips) {
+      if(s.kind) {
+        add('paint',stripGeometry(s,city),...s.point);
+      } else {
+        const top=stripGeometry(s,city,true);
+        add('kerb',kerbGeometry(s,city,top),...s.point);
+        add(s.kerbOnly?'kerb':'sidewalk',top,...s.point);
+      }
+    }
+    flush();
   }
   const lamps:Vector3[]=[];
   for(const p of plan.props) {
-    const [x,z]=p.point,y=terrainHeight(city,x,z),angle=Math.atan2(-p.tx,-p.tz);
+    const [x,z]=p.point,y=p.bridge?bridgeHeight(city,p.bridge,x,z)+0.06:terrainHeight(city,x,z),angle=Math.atan2(-p.tx,-p.tz);
     const put=(key:Key,g:BufferGeometry,lx=0,ly=0,lz=0)=>{
       g.translate(lx,ly,lz);g.rotateY(angle);g.translate(x,y,z);add(key,g,x,z);
     };
     const height=p.kind==='lamp'?6.5:p.kind==='signal'?3.3:2.5;
     put('pole',new CylinderGeometry(0.055,0.075,height,6),0,height/2,p.kind==='lamp'||p.kind==='signal'?0:-0.1);
     if(p.kind==='lamp') {
-      put('pole',new BoxGeometry(1.3,0.09,0.09),-0.55,6.45);
-      put('lamp',new BoxGeometry(0.65,0.12,0.3),-1.0,6.38);
-      lamps.push(new Vector3(x-Math.cos(angle),y+6.25,z+Math.sin(angle)));
+      put('pole',new CylinderGeometry(0.095,0.14,0.48,6),0,0.24);
+      put('pole',new BoxGeometry(1.65,0.085,0.085).rotateZ(-0.15),-0.76,6.54);
+      put('pole',new BoxGeometry(0.82,0.13,0.37),-1.42,6.61);
+      put('lamp',new BoxGeometry(0.69,0.055,0.31),-1.42,6.52);
+      lamps.push(new Vector3(x-1.42*Math.cos(angle),y+6.45,z+1.42*Math.sin(angle)));
     } else if(p.kind==='signal') {
+      put('pole',new CylinderGeometry(0.11,0.14,0.38,8),0,0.19);
+      put('white',new BoxGeometry(0.51,1.27,0.035),0,3.05,-0.062);
+      put('housing',new BoxGeometry(0.46,1.22,0.055),0,3.05,-0.041);
       put('housing',new BoxGeometry(0.36,1.08,0.25),0,3.05);
-      const phase=Math.abs(p.tx)>Math.abs(p.tz)?0:1;
-      for(const [key,h] of [[`r${phase}`,3.38],[`a${phase}`,3.05],[`g${phase}`,2.72]] as [Key,number][])
-        put(key,new CircleGeometry(0.115,10),0,h,0.132);
+      const phase=p.phase??0;
+      for(const [key,h] of [[`r${phase}`,3.38],[`a${phase}`,3.05],[`g${phase}`,2.72]] as [Key,number][]) {
+        put('housing',new CylinderGeometry(0.15,0.15,0.085,16).rotateX(Math.PI/2),0,h,0.145);
+        put(key,new CircleGeometry(0.123,20),0,h,0.19);
+        put('housing',new BoxGeometry(0.295,0.025,0.19).rotateX(0.11),0,h+0.143,0.258);
+      }
     } else if(p.kind==='stop') {
       const octagon=(radius:number)=>{const g=new CircleGeometry(radius,8);g.rotateZ(Math.PI/8);return g;};
       put('pole',new CylinderGeometry(0.44,0.44,0.04,8).rotateX(Math.PI/2).rotateZ(Math.PI/8),0,2.4,-0.025);
@@ -85,24 +116,34 @@ export function createStreetFurniture(scene: Scene, city: City) {
       put('housing',new PlaneGeometry(0.14,0.025).rotateZ(-0.4),0,2.46,0.018);
     } else {
       const triangle=(radius:number)=>{const g=new CircleGeometry(radius,3);g.rotateZ(-Math.PI/2);return g;};
-      const back=triangle(0.5);back.rotateY(Math.PI);put('pole',back,0,2.4,-0.015);
-      put('red',triangle(0.5),0,2.4);
-      put('white',triangle(0.37),0,2.4,0.008);
+      if(p.roundabout) {
+        // Blue direction plate and three curved arrows on the same post.
+        put('pole',new CylinderGeometry(0.36,0.36,0.04,24).rotateX(Math.PI/2),0,1.72,-0.03);
+        put('white',new CircleGeometry(0.36,24),0,1.72);
+        put('blue',new CircleGeometry(0.335,24),0,1.72,0.006);
+        for(let i=0;i<3;i++) {
+          const angle=i*2*Math.PI/3;
+          put('white',new RingGeometry(0.183,0.233,10,1,angle-1.42,1.42),0,1.72,0.013);
+          const tip=new CircleGeometry(0.083,3).rotateZ(angle+Math.PI/2);
+          put('white',tip,0.208*Math.cos(angle),1.72+0.208*Math.sin(angle),0.015);
+        }
+      }
+      const back=triangle(0.5);back.rotateY(Math.PI);const centre=p.roundabout?2.66:2.4;
+      put('pole',back,0,centre,-0.015);
+      put('red',triangle(0.5),0,centre);
+      put('white',triangle(0.37),0,centre,0.008);
     }
   }
-  for(const [id,batch] of batches) {
-    const geometry=mergeGeometries(batch.parts,false)!;
-    batch.parts.forEach(p=>p.dispose());
-    geometryMesh(scene,`street-${id}`,geometry).material=surfaces[batch.key];
-  }
+  flush();
   // Fixed small light pool; never allocate a realtime light for every lamp.
   const lights=Array.from({length:3},(_,i)=>{
     const light=new SpotLight(`street-light-${i}`,Vector3.Zero(),new Vector3(0,-1,0),2.3,1,scene);
     light.diffuse=Color3.FromHexString('#ffe1a3');light.range=26;light.intensity=0;return light;
   });
-  let lastPool=-Infinity;
+  const field=streetLighting(scene,lamps);
+  for(const m of field.materials)if(!mutable.includes(m))mutable.push(m);
   function update(now:Date,night:number,focus:Vector3) {
-    surfaces.lamp.emissiveColor.set(1.0*night,0.77*night,0.42*night);
+    const nearby=field.update(focus,night);
     const cycle=((now.getTime()/1000)%64+64)%64;
     for(const phase of [0,1] as const) {
       const local=(cycle+phase*32)%64;
@@ -111,11 +152,23 @@ export function createStreetFurniture(scene: Scene, city: City) {
       surfaces[`a${phase}`].emissiveColor.set(amber?1:0.03,amber?0.55:0.01,0);
       surfaces[`g${phase}`].emissiveColor.set(0.005,green?0.9:0.02,green?0.22:0.005);
     }
-    if(Math.abs(now.getTime()-lastPool)>500) {
-      lastPool=now.getTime();
-      const nearest=lamps.map(p=>({p,d:Vector3.DistanceSquared(p,focus)})).filter(l=>l.d<10000).sort((a,b)=>a.d-b.d).slice(0,3);
-      lights.forEach((light,i)=>{if(nearest[i])light.position.copyFrom(nearest[i].p);light.intensity=nearest[i]?night*2.7:0;});
+    // Small dynamic contribution on the car and vertical surfaces. Fade
+    // to zero at the fourth candidate so changing slots never snaps a light.
+    const nearest:{p:Vector3;d:number}[]=[];
+    if(night>0)for(const p of nearby) {
+      const d=(p.x-focus.x)**2+(p.z-focus.z)**2;
+      if(d>=26*26 || (nearest.length===4 && d>=nearest[3].d))continue;
+      nearest.push({p,d});nearest.sort((a,b)=>a.d-b.d);
+      if(nearest.length>4)nearest.pop();
     }
+    const limit=Math.sqrt(nearest[3]?.d??26*26);
+    lights.forEach((light,i)=>{
+      const candidate=nearest[i];
+      if(candidate)light.position.copyFrom(candidate.p);
+      light.intensity=candidate?night*0.65*Math.min(1,(limit-Math.sqrt(candidate.d))/8):0;
+    });
   }
-  return {update,mutable,counts:{markings:plan.markings.length,sidewalks:plan.sidewalks.length,props:plan.props.length}};
+  return {update,mutable,counts:{markings:plan.markings.length,sidewalks:plan.sidewalks.length,props:plan.props.length,
+    lamps:plan.props.filter(p=>p.kind==='lamp').length,signals:plan.props.filter(p=>p.kind==='signal').length,
+    edges:plan.markings.filter(m=>m.kind==='edge').length,ringKerbs:plan.sidewalks.filter(s=>s.kerbOnly).length}};
 }

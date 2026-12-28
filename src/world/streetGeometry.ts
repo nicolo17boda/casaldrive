@@ -1,3 +1,4 @@
+import { bridgeHeight } from '../geo/roadElevation';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import type { City, Point } from '../geo/types';
 import { terrainHeight } from '../geo/terrain';
@@ -22,6 +23,9 @@ export function sidewalkOffset(s: Strip, x: number, z: number) {
   }
   return ROAD_HEIGHT+Math.min(height,0.02)+(height-Math.min(height,0.02))*raised;
 }
+function baseHeight(s:Strip, city:City, x:number,z:number) {
+  return s.bridge?bridgeHeight(city,s.bridge,x,z):terrainHeight(city,x,z);
+}
 export function stripGeometry(s: Strip, city: City, sidewalk=false) {
   let corners=stripCorners(s);
   if(s.kind==='yield') {
@@ -35,16 +39,17 @@ export function stripGeometry(s: Strip, city: City, sidewalk=false) {
   // Enforce upward winding for both source directions and custom quadrilaterals.
   const area=corners.reduce((sum,p,i)=>{const q=corners[(i+1)%corners.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
   if(area>0)corners=[...corners].reverse();
+  const offset=sidewalk?ROAD_HEIGHT:s.kind==='parking'?0.039:PAINT_HEIGHT;
   const vertices:number[]=[];
-  for(let i=1;i<corners.length-1;i++)for(const p of [corners[0],corners[i],corners[i+1]])vertices.push(p[0],sidewalk?ROAD_HEIGHT:PAINT_HEIGHT,p[1]);
+  for(let i=1;i<corners.length-1;i++)for(const p of [corners[0],corners[i],corners[i+1]])vertices.push(p[0],offset,p[1]);
   let geometry=new BufferGeometry();
   geometry.setAttribute('position',new Float32BufferAttribute(vertices,3));
   geometry.setAttribute('uv',new Float32BufferAttribute(vertices.flatMap((_,i)=>i%3===0?[vertices[i]/4,vertices[i+2]/4]:[]),2));
   geometry.computeVertexNormals();
-  geometry=conformToTerrain(geometry,city,sidewalk?ROAD_HEIGHT:PAINT_HEIGHT);
-  if(sidewalk) {
+  if(!s.bridge)geometry=conformToTerrain(geometry,city,offset);
+  if(sidewalk || s.bridge) {
     const p=geometry.getAttribute('position');
-    for(let i=0;i<p.count;i++)p.setY(i,terrainHeight(city,p.getX(i),p.getZ(i))+sidewalkOffset(s,p.getX(i),p.getZ(i)));
+    for(let i=0;i<p.count;i++)p.setY(i,baseHeight(s,city,p.getX(i),p.getZ(i))+(sidewalk?sidewalkOffset(s,p.getX(i),p.getZ(i)):PAINT_HEIGHT));
     geometry.computeVertexNormals();
   }
   return geometry;
@@ -55,6 +60,7 @@ export function kerbGeometry(s: Strip, city: City, top: BufferGeometry) {
   const corners=stripCorners(s),p=top.getAttribute('position');
   const positions:number[]=[],uv:number[]=[];
   for(let edge=0;edge<corners.length;edge++) {
+    if((edge===1 && s.joinedEnd) || (edge===3 && s.joinedStart))continue;
     const a=corners[edge],b=corners[(edge+1)%corners.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
     if(length<0.001)continue;
     const points=new Map<number,[number,number,number,number]>();
@@ -65,7 +71,7 @@ export function kerbGeometry(s: Strip, city: City, top: BufferGeometry) {
     }
     const sorted=[...points.values()].sort((a,b)=>a[3]-b[3]);
     for(let j=1;j<sorted.length;j++) {
-      const a=sorted[j-1],b=sorted[j],ay=terrainHeight(city,a[0],a[2])+ROAD_HEIGHT,by=terrainHeight(city,b[0],b[2])+ROAD_HEIGHT;
+      const a=sorted[j-1],b=sorted[j],ay=baseHeight(s,city,a[0],a[2])+ROAD_HEIGHT,by=baseHeight(s,city,b[0],b[2])+ROAD_HEIGHT;
       const vertices=[[a[0],ay,a[2],a[3],0],[b[0],by,b[2],b[3],0],[b[0],b[1],b[2],b[3],b[1]-by],
         [a[0],ay,a[2],a[3],0],[b[0],b[1],b[2],b[3],b[1]-by],[a[0],a[1],a[2],a[3],a[1]-ay]];
       for(const v of vertices){positions.push(...v.slice(0,3));uv.push(v[3],v[4]);}

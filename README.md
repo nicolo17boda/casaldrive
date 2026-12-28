@@ -1,5 +1,120 @@
 # CasalDrive
 
+## Centro storico — 27 dicembre 2026
+
+Il selettore di Vista città permette di visitare il Castello dei Paleologi,
+Piazza Castello, il Duomo di Sant’Evasio e la Torre Civica. «Tutta la città»
+ripristina la panoramica.
+
+I modelli mantengono le impronte OpenStreetMap e i quattro cortili del Castello.
+Il [portale del Castello](https://comune.casale-monferrato.al.it/il-castello-del-monferrato/)
+è allineato al percorso pedonale 560649223. Per il [Duomo](https://comune.casale-monferrato.al.it/vivere-il-comune/luoghi/cattedrale-di-santevasio/)
+la prima parete dell’impronta determina l’orientamento della facciata.
+Altezze, decorazioni e coperture sono indicative. Gli stalli di 2,5 × 5 m
+sono stimati lungo le corsie di servizio nelle aree OSM 4703602 e 53775143.
+
+## Torre Civica di Santo Stefano — 27 dicembre 2026
+
+Da «Esplora dall’alto» o «Vista città» si può scegliere «Torre Civica». La camera si sposta verso il quadrante. Si può ruotare con il mouse
+e regolare lo zoom senza cambiare la posizione del veicolo.
+
+La base e i 60 m totali seguono la via OSM 305853108. Le bifore, la loggia
+ottagonale, il colonnato e il cupolino seguono la
+[descrizione del FAI](https://fondoambiente.it/luoghi/torre-civica-102364).
+Per le due campane e la struttura in mattoni si veda anche la
+[guida del Comune](https://comune.casale-monferrato.al.it/wp-content/uploads/sites/155/2025/03/Guida-ai-Musei-e-Monumenti-di-Casale-Monferrato1.92-MB.pdf#page=6).
+Proporzioni intermedie, decorazioni, illuminazione e ripetizione del quadrante
+sulle quattro facce sono scelte illustrative. L’orologio segue il fuso
+Europe/Rome. Il modello non modifica la geometria delle collisioni.
+
+## Vegetazione di Casale — 27 dicembre 2026
+
+Il gioco conserva gli assi di 93 filari OSM e distingue parchi, giardini
+e boschi dalle altre aree verdi. Per rigenerare questi dati da
+`public/data/source.geojson` usare `npm run osm:vegetation`. La distribuzione
+dei singoli alberi è deterministica e illustrativa. I filari hanno priorità
+sulla vegetazione generata nelle aree. Il posizionamento considera terreno,
+carreggiate, percorsi, cordoli, edifici, zone d’acqua, piazze e arredo urbano.
+
+Con i dati locali completi vengono disegnati 704 alberi su 76 filari, 701 in
+parchi e giardini e 8.731 nei boschi. Dove manca spazio il tronco viene
+omesso. La vegetazione è visiva e non introduce collisioni. Due modelli 3D
+con variazioni di scala, orientamento e colore sono replicati per zona con
+le thin instance di Babylon. Il [benchmark](docs/benchmarks/2026-12-27-trees.json)
+si riproduce con `npm run benchmark:trees` e misura solo CPU e geometria.
+La scena sintetica su Vite è in `/scripts/streetPreview.html#trees`.
+
+## Ingressi delle rotatorie — 27 dicembre 2026
+
+Il gioco segue i tratti di accesso verso l’anello per orientare i segnali
+di precedenza. Le uscite a senso unico sono escluse. Le strade a doppio
+senso ricevono i triangoli sulla sola metà in ingresso, tenendo conto
+della sosta parallela indicata. La posizione arretra in presenza di zebre.
+Sulla mappa inclusa si contano 659 triangoli e 148 pali con segnale di
+precedenza e disco blu. Di questi, 41 corrispondono a punti di precedenza
+OSM e 107 sono stimati. Posizioni esatte dei pali, dischi e vernice sono
+illustrative. La scena sintetica è in `/scripts/streetPreview.html#entry`.
+
+## Ponti e sottopassi — 27 dicembre 2026
+
+Linee di margine e corsie seguono il profilo stimato del ponte. Gli impalcati
+in curva usano gli stessi raccordi di vernice e parapetti. Sui 33 tratti
+carrabili contrassegnati come ponti, 29 ricevono segnaletica simulata.
+I 15 nuovi lampioni sono distribuiti sui ponti indicati come illuminati.
+Il marciapiede esplicito sul lato destro della via OSM 34135276 si estende
+per circa 239 m, con larghezza stimata di 1,6 m. I percorsi pedonali mappati
+separatamente non vengono duplicati. La quota resta interpolata fra le
+estremità e la fisica di guida è invariata. Scena di prova su Vite in
+`/scripts/streetPreview.html#bridge`.
+
+## Continuità dei margini e delle rotatorie — 27 dicembre 2026
+
+Le 63 vie OSM delle rotatorie formano 49 anelli, di cui 7 composti da più
+vie. I raccordi usano la tangente comune solo sui percorsi chiusi con larghezza
+uniforme e prosecuzione univoca. Gli ingressi non aggiungono più un disco
+di asfalto sul nodo condiviso. Il test sulla mappa locale conta 49 circuiti
+chiusi di cordolo. Le linee di margine vengono ritagliate presso gli ostacoli
+e le zebre, con raccordi sugli angoli. Sulla mappa inclusa la lunghezza totale
+delle strisce laterali passa da 259,8 a 291,5 km, contando entrambi i lati.
+Si tratta di vernice simulata. I dati del [benchmark](docs/benchmarks/2026-12-27-junctions.json)
+includono le coordinate della mappa di illuminazione notturna, assenti dal
+precedente benchmark stradale. Nessuna misurazione degli FPS.
+
+## Avvio — 27 dicembre 2026
+
+La schermata di avvio è visibile già al caricamento dell’HTML. La barra
+indica la fase in corso su sette, senza stime di tempo. Il menu con «Gioca»
+e «Esplora dall’alto» compare dopo la preparazione della mappa, della scena
+e di un fotogramma per ciascuna delle visuali di guida e panoramica. La
+minimappa viene preparata in parallelo all’avvio. Il browser può precaricare
+il campione del motore, mentre l’audio si attiva con il primo gesto. In caso
+di errore grafico definitivo compare «Riprova».
+
+## Incroci, carreggiate e illuminazione — 27 dicembre 2026
+
+Le superfici stradali a quota terreno con materiali diversi vengono ritagliate
+prima della triangolazione sul DEM. Hanno priorità le carreggiate rispetto ai
+percorsi pedonali, le strade ordinarie rispetto agli accessi di servizio e,
+a parità di categoria, le strade più larghe. Gli impalcati restano separati.
+Ricalcolate 147 larghezze stimate da sorgente locale con `npm run osm:widths`.
+Per le rotatorie a corsia singola si stimano 5–5,5 m, per la sosta parallela
+mappata 2 m per lato. Le misure esplicite hanno precedenza.
+
+Nuovi margini bianchi, cordoli interni ed esterni delle rotatorie e marciapiedi
+stimati sulle strade urbane compatibili prive di indicazioni. I cordoli sono
+visivi. Le lanterne seguono i sensi di marcia e alternano 26 s di verde,
+4 s di giallo e 2 s di rosso comune per cambio fase. I tempi sono simulati.
+Di notte tutti i lampioni entro 300 m dall’auto illuminano il piano stradale
+con una mappa di luce condivisa da 512 × 512 texel. La mappa si ricentra
+ogni 12 m con un margine di anticipo e una dissolvenza esterna fino a 352 m
+dal centro della mappa. Tre luci dinamiche aggiungono dettagli locali su auto
+e superfici verticali. La proiezione planare non calcola ombre o occlusioni
+fra piani sovrapposti. Posizioni, vernice e geometria non sono un rilievo della città.
+
+La scena sintetica `/scripts/streetPreview.html` su Vite consente di esaminare
+anche incrocio, rotonda e modalità notturna. Il [benchmark stradale](docs/benchmarks/2026-12-27-streets.json)
+misura la preparazione e i buffer in NullEngine. Non misura gli FPS.
+
 ## Strade, materiali e marciapiedi — 6 dicembre 2026
 
 Asfalto con grana e variazioni irregolari, pavimentazione a lastre per percorsi

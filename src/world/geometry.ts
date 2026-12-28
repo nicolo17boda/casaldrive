@@ -1,3 +1,4 @@
+import { mapFacadeBays, alignStoreys } from './facades';
 import { BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Path, Shape } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Building, City, Point } from "../geo/types";
@@ -36,7 +37,9 @@ export function buildingChunks(buildings: Building[], city: Pick<City, 'terrain'
     geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, bottom, 0);
+    mapFacadeBays(geometry, building, base - bottom);
     geometry = shapeRoof(geometry, building, bottom, base + building.height);
+    alignStoreys(geometry, building, base);
     geometry.computeBoundingBox();
     const box = geometry.boundingBox!;
     const key = `${Math.floor((box.min.x + box.max.x) / 400)},${Math.floor((box.min.z + box.max.z) / 400)}`;

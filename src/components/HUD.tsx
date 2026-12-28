@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { landmarks, type Landmark } from '../world/landmarks';
+import { useEffect, useMemo, useRef, useState } from "react";
 import { currentPlace } from "../geo/placeNames";
 import { buildMinimap } from "./minimap";
 import type { City } from "../geo/types";
@@ -10,6 +11,8 @@ export default function HUD({
   cameraMode,
   onPause,
   onOverview,
+  onLandmark,
+  landmark,
   paused,
 }: {
   city: City;
@@ -17,8 +20,12 @@ export default function HUD({
   cameraMode: number;
   onPause: () => void;
   onOverview: () => void;
+  onLandmark: (value?:Landmark) => void;
+  landmark?: Landmark;
   paused: boolean;
 }) {
+  const destinations = useMemo(() => (Object.keys(landmarks) as Landmark[])
+    .filter(key=>landmarks[key].available(city)), [city]);
   const [stats, setStats] = useState({
     place: "",
     speed: 0,
@@ -108,7 +115,7 @@ export default function HUD({
       </header>
       <div className="place-tag">
         <span>{cameraMode === 3 ? "LA CITTÀ DALL’ALTO" : "ESPLORAZIONE LIBERA"}</span>
-        <h1>{cameraMode === 3 ? city.name : city.real ? (stats.place || "Un giro in città.") : "Si parte da qui."}</h1>
+        <h1>{cameraMode === 3 ? (landmark ? landmarks[landmark].name : city.name) : city.real ? (stats.place || "Un giro in città.") : "Si parte da qui."}</h1>
         <p>
           {cameraMode === 3 ? "Trascina per ruotare · rotella per avvicinarti · tasto destro per spostarti" : city.real
             ? "Le strade di Casale, al tuo ritmo."
@@ -127,11 +134,26 @@ export default function HUD({
         </div>
       </div>
       {cameraMode === 3 ? <div className="city-summary">
+        {landmark ? <>
+          <span>CENTRO STORICO</span>
+          <strong>{landmarks[landmark].place}</strong>
+          <p>{landmarks[landmark].detail}</p>
+          <small>Ricostruzione indicativa</small>
+        </> : <>
         <span>{city.real ? "CENTRO E DINTORNI · SCALA 1:1" : "CIRCUITO DIMOSTRATIVO"}</span>
         <strong>{city.buildings.length} edifici</strong>
         <p>{city.roads.length} tratti stradali · {city.areas.length} aree</p>
         <p>{((city.bounds[2] - city.bounds[0]) / 1000).toFixed(1)} × {((city.bounds[3] - city.bounds[1]) / 1000).toFixed(1)} km da esplorare</p>
         <small>Volumi semplificati · altezze stimate dove assenti</small>
+        </>}
+        {!paused && city.real && destinations.length>0 && (
+          <select aria-label="Luogo da visitare" className="overview-button tower-button"
+            value={landmark ?? ''} onChange={e=>onLandmark((e.target.value || undefined) as Landmark|undefined)}>
+            <option value="">Tutta la città</option>
+            {destinations
+              .map(key=><option key={key} value={key}>{landmarks[key].name}</option>)}
+          </select>
+        )}
       </div> : <div className="drive-info">
         <div className="camera-label">
           ◉ {cameras[cameraMode]} <kbd>C</kbd>

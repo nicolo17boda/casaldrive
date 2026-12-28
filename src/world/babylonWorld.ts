@@ -1,3 +1,9 @@
+import { historicGeometry, isCastle, isDuomo } from './historicCentre';
+import { brickPixels, civicTowerGeometry, isCivicTower } from './civicTower';
+import { towerClock } from './towerClock';
+import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import { facadePixels, width as facadeWidth, height as facadeHeight } from './facades';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
@@ -8,9 +14,10 @@ import type { Scene } from '@babylonjs/core/scene';
 import { ShapeGeometry, type BufferGeometry } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildingChunks, shape } from './geometry';
+import { roadFootprints } from './roadFootprints';
 import { roadsGeometry } from './roadsGeometry';
 import { roadRelief } from '../geo/roadElevation';
-import { bumpGeometry, bridgeEdges } from './roadReliefGeometry';
+import { bumpGeometry, bridgeEdges, bridgeDeckGeometry } from './roadReliefGeometry';
 import { surfaceMaterials } from './surfaceMaterials';
 import { roadSurface, surfaceKind, type SurfaceKind } from '../geo/surfaces';
 import type { City } from '../geo/types';
@@ -75,6 +82,11 @@ export function createCityWorld(scene: Scene, city: City) {
     water: material(scene, 'water', '#83a6ad'),
   };
   const getSurface=surfaceMaterials(scene);
+  if(city.areas.some(area=>area.kind==='green')) {
+    areaMaterials.green.diffuseTexture=getSurface('grass').diffuseTexture;
+    areaMaterials.green.diffuseColor.set(1,1,1);
+    areaMaterials.green.specularColor.set(0.01,0.01,0.01);
+  }
   const areaBatches = new Map<string, { kind: 'green'|'water'|SurfaceKind; parts: BufferGeometry[] }>();
   for (const area of city.areas) {
     let geometry: BufferGeometry = new ShapeGeometry(shape(area.points, area.holes));
@@ -100,12 +112,13 @@ export function createCityWorld(scene: Scene, city: City) {
       : kind === 'water' ? areaMaterials.water : getSurface(kind);
   }
   // Concrete shoulders make source-backed bridge decks visible over water.
-  const bridgeCity = { ...city, roads: city.roads.filter(r => r.bridge).map(r => ({...r, width:r.width+1, drivable:true})) };
-  if (bridgeCity.roads.length) {
-    const deck = roadsGeometry(bridgeCity, true);
-    deck.translate(0, -0.015, 0);
+  const shoulders=city.roads.filter(r=>r.bridge).map(road=>bridgeDeckGeometry(city,road,true));
+  if (shoulders.length) {
+    const deck=mergeGeometries(shoulders,false)!;
+    shoulders.forEach(g=>g.dispose());
     geometryMesh(scene, 'bridge-decks', deck).material = material(scene, 'bridge-concrete', '#acb3b5');
   }
+  const footprints=roadFootprints(city);
   const roadBatches=new Map<SurfaceKind,City['roads']>();
   for(const road of city.roads) {
     const kind=roadSurface(city,road),batch=roadBatches.get(kind)??[];
@@ -113,8 +126,8 @@ export function createCityWorld(scene: Scene, city: City) {
   }
   for(const [kind,roads] of roadBatches) {
     // Rendering classification does not alter drivable flags or vehicle physics.
-    const subset={...city,roads:roads.map(road=>({...road,drivable:true}))};
-    geometryMesh(scene,`roads-${kind}`,roadsGeometry(subset,true)).material=getSurface(kind);
+    const subset={...city,roads};
+    geometryMesh(scene,`roads-${kind}`,roadsGeometry(subset,undefined,footprints)).material=getSurface(kind);
   }
   for(const bump of roadRelief(city).bumps)
     geometryMesh(scene,`bump-${bump.id}`,bumpGeometry(city,bump)).material=getSurface(roadSurface(city,bump.road));
@@ -128,7 +141,42 @@ export function createCityWorld(scene: Scene, city: City) {
     }
   }
   const buildings = material(scene, 'buildings-material', '#ffffff');
-  for (const { key, geometry } of buildingChunks(city.buildings, city)) {
+  const facade = RawTexture.CreateRGBATexture(facadePixels(), facadeWidth, facadeHeight, scene,
+    true, false, Texture.TRILINEAR_SAMPLINGMODE);
+  facade.name = 'residential-facades';
+  facade.wrapU = Texture.WRAP_ADDRESSMODE;
+  facade.wrapV = Texture.CLAMP_ADDRESSMODE;
+  facade.anisotropicFilteringLevel = 4;
+  buildings.diffuseTexture = facade;
+  const landmarkMaterials:StandardMaterial[]=[];
+  const tower=city.buildings.find(isCivicTower);
+  const historic=city.buildings.filter(b=>isCastle(b)||isDuomo(b));
+  if(tower || historic.length) {
+    const brick=material(scene,'tower-brick','#ffffff');
+    const texture=RawTexture.CreateRGBATexture(brickPixels(),256,256,scene,true,false,Texture.TRILINEAR_SAMPLINGMODE);
+    texture.wrapU=texture.wrapV=Texture.WRAP_ADDRESSMODE;
+    texture.anisotropicFilteringLevel=4;
+    brick.diffuseTexture=texture;
+    const stone=material(scene,'tower-stone','#ffffff');
+    stone.linkEmissiveWithDiffuse=brick.linkEmissiveWithDiffuse=true;
+    landmarkMaterials.push(brick,stone);
+    for(const b of historic) {
+      const {walls,details}=historicGeometry(city,b);
+      const name=isCastle(b)?'castle':'duomo';
+      geometryMesh(scene,'buildings-'+name+'-walls',walls).material=brick;
+      geometryMesh(scene,'buildings-'+name+'-details',details).material=stone;
+    }
+    if(tower) {
+      const {shaft,ornament,dials}=civicTowerGeometry(city,tower);
+      const clock=material(scene,'tower-clock','#ffebbb');
+      towerClock(scene,clock);
+      geometryMesh(scene,'buildings-tower-shaft',shaft).material=brick;
+      geometryMesh(scene,'buildings-tower-loggia',ornament).material=stone;
+      geometryMesh(scene,'buildings-tower-clock',dials).material=clock;
+    }
+  }
+  for (const { key, geometry } of buildingChunks(city.buildings.filter(b=>b!==tower && !historic.includes(b)), city)) {
     geometryMesh(scene, `buildings-${key}`, geometry).material = buildings;
   }
+  return landmarkMaterials;
 }

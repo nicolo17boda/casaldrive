@@ -1,0 +1,20 @@
+{
+  "datasetSha256": "d948a7aaba6de8e55cf34bc34667298031c0fbf39a3ab03ba450842f5894ed98",
+  "counts": {
+    "markings": 27659,
+    "sidewalks": 23323,
+    "props": 4168,
+    "lamps": 3410,
+    "signals": 39,
+    "edges": 11414,
+    "ringKerbs": 2036
+  },
+  "geometry": {
+    "meshes": 2254,
+    "vertices": 1317208,
+    "triangles": 703874,
+    "bytes": 53509812
+  },
+  "preparationMs": 3484.871334,
+  "limitations": "NullEngine CPU preparation and geometry buffers only; excludes GPU, FPS and browser-only STOP lettering. Kerb ramps, marking layouts and crossing sign positions are illustrative estimates."
+}

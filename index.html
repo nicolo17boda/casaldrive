@@ -4,10 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#172824" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="preload" href="./audio/engine-texture.wav" as="fetch" crossorigin />
     <title>CasalDrive — Un giro in città</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <section class="boot" role="status">
+        <div class="boot-panel">
+          <div class="brand">casal<span>drive</span></div>
+          <div class="boot-track"><i class="active"></i></div>
+          <div class="boot-phase">Avvio di CasalDrive…</div>
+        </div>
+      </section>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

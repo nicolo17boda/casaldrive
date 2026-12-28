@@ -17,7 +17,9 @@
     "osm:buildings": "node --import tsx scripts/osm/buildings.ts",
     "map:audit": "node --import tsx scripts/mapAudit.ts",
     "benchmark:roofs": "node --import tsx scripts/benchmarkRoofs.ts",
+    "benchmark:trees": "node --import tsx scripts/benchmarkTrees.ts",
     "benchmark:streets": "node --import tsx scripts/benchmarkStreets.ts",
+    "osm:vegetation": "node --import tsx scripts/osm/vegetation.ts",
     "osm:surfaces": "node --import tsx scripts/osm/surfaces.ts"
   },
   "dependencies": {

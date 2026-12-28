@@ -1,3 +1,4 @@
+import { offsetPoint, bridgeWalk } from './roadOffsets';
 import { BufferGeometry, Float32BufferAttribute, BoxGeometry, Vector3 } from 'three';
 import type { City, Road } from '../geo/types';
 import { bridgeHeight, bumpHeight, type RoadBump } from '../geo/roadElevation';
@@ -9,12 +10,14 @@ function meshData(vertices:number[]) {
   g.setAttribute('uv',new Float32BufferAttribute(vertices.flatMap((_,i)=>i%3===0?[vertices[i]/4,vertices[i+2]/4]:[]),2));
   g.computeVertexNormals();return g;
 }
-export function bridgeDeckGeometry(city:City,road:Road,extraWidth=0,offset=0.06) {
+export function bridgeDeckGeometry(city:City,road:Road,shoulders=false) {
   const v:number[]=[];
+  const extent=(side:number)=>side*(road.width/2+(shoulders?0.5+bridgeWalk(city,road,side):0));
+  const left=extent(-1),right=extent(1),offset=shoulders?0.045:0.06;
   for(let i=1;i<road.points.length;i++) {
     const a=road.points[i-1],b=road.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!len)continue;
-    const nx=-(b[1]-a[1])/len*(road.width+extraWidth)/2,nz=(b[0]-a[0])/len*(road.width+extraWidth)/2;
-    const points=[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]];
+    const points=[offsetPoint(road,i-1,right),offsetPoint(road,i,right),
+      offsetPoint(road,i,left),offsetPoint(road,i-1,left)];
     for(const j of [0,1,2,0,2,3]){const [x,z]=points[j];v.push(x,bridgeHeight(city,road,x,z)+offset,z);}
   }
   return meshData(v);
@@ -44,12 +47,16 @@ export function bridgeEdges(city:City,road:Road) {
   for(let i=1;i<road.points.length;i++) {
     const a=road.points[i-1],b=road.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!len)continue;
     for(const side of [-1,1]) {
-      const nx=-(b[1]-a[1])/len*(road.width/2+0.25)*side,nz=(b[0]-a[0])/len*(road.width/2+0.25)*side;
-      const start=new Vector3(a[0]+nx,bridgeHeight(city,road,...a),a[1]+nz),end=new Vector3(b[0]+nx,bridgeHeight(city,road,...b),b[1]+nz);
+      const offset=side*(road.width/2+bridgeWalk(city,road,side)+0.25);
+      const vertex=(index:number)=>{
+        const [x,z]=offsetPoint(road,index,offset);
+        return new Vector3(x,bridgeHeight(city,road,x,z),z);
+      };
+      const start=vertex(i-1),end=vertex(i);
       concrete.push(beam(start.clone().add(new Vector3(0,-0.15,0)),end.clone().add(new Vector3(0,-0.15,0)),0.4,0.42));
       for(const h of [0.55,1.05])metal.push(beam(start.clone().add(new Vector3(0,h,0)),end.clone().add(new Vector3(0,h,0)),0.06,0.08));
       const count=Math.ceil(len/3);
-      for(let j=0;j<=count;j++) {
+      for(let j=i===1?0:1;j<=count;j++) {
         const p=start.clone().lerp(end,j/count);
         metal.push(new BoxGeometry(0.07,1.05,0.07).translate(p.x,p.y+0.55,p.z));
       }

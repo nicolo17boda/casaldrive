@@ -34,6 +34,7 @@ export interface Building {
   height: number;
 }
 export interface Area {
+  vegetation?: 'park' | 'wood';
   surface?: string;
   parking?: boolean;
   name?: string;
@@ -43,6 +44,7 @@ export interface Area {
   kind: "green" | "square" | "water";
 }
 export interface City {
+  treeRows?: {id:number; points:Point[]}[];
   streetDetails?: import("./streetDetails").StreetDetails;
   terrain?: Terrain;
   name: string;

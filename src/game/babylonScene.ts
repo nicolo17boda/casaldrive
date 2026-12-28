@@ -1,3 +1,7 @@
+import { views, type Landmark } from '../world/landmarks';
+import { treePlan } from '../world/treePlan';
+import { createTrees } from '../world/trees';
+import { streetPlan } from '../world/streetPlan';
 import { daylight } from './daylight';
 import { createStreetFurniture } from '../world/streetFurniture';
 import { SpotLight } from '@babylonjs/core/Lights/spotLight';
@@ -26,6 +30,7 @@ import { drivingPose } from '../geo/roadElevation';
 
 export interface GameProps {
   dayNightEnabled?: boolean;
+  landmark?: Landmark;
   city: City;
   vehicle: VehicleState;
   paused: boolean;
@@ -35,6 +40,16 @@ export interface GameProps {
 }
 
 export function createGameScene(engine: AbstractEngine, initial: GameProps, canvas?: HTMLCanvasElement) {
+  const stages = buildGameScene(engine, initial, canvas);
+  let step = stages.next();
+  while (!step.done) step = stages.next();
+  return step.value;
+}
+
+/** The browser yields for paint between CPU-heavy stages. Benchmarks and
+ * headless tests consume the same builder synchronously. */
+export function* buildGameScene(engine: AbstractEngine, initial: GameProps, canvas?: HTMLCanvasElement) {
+  yield 'city' as const;
   const scene = new Scene(engine);
   // OSM geometry and vehicle headings use X east, Y up, Z south.
   scene.useRightHandedSystem = true;
@@ -56,14 +71,18 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   const sun = new DirectionalLight('sun', new Vector3(-80, -110, -60).normalize(), scene);
   sun.diffuse = Color3.FromHexString('#fff0d6');
   sun.intensity = 1.8;
-  createCityWorld(scene, initial.city);
-  const street = createStreetFurniture(scene, initial.city);
+  const landmarks=createCityWorld(scene, initial.city);
+  yield 'streets' as const;
+  const layout=streetPlan(initial.city);
+  const street = createStreetFurniture(scene, initial.city, layout);
+  createTrees(scene,treePlan(initial.city,layout));
   const headlights=new SpotLight('headlights',Vector3.Zero(),new Vector3(0,-0.08,-1),0.9,2,scene);
   headlights.diffuse=Color3.FromHexString('#f0f3ff');headlights.range=65;headlights.intensity=0;
   for(const surface of scene.materials) {
     if('maxSimultaneousLights' in surface) surface.maxSimultaneousLights=6;
   }
 
+  yield 'vehicle' as const;
   const { car, brake, wheels } = createMercedesA45(scene);
 
   const chase = new FreeCamera('driving-camera', new Vector3(0, 6, 12), scene);
@@ -102,12 +121,14 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
     shadows.bias = 0.001;
     shadows.normalBias = 0.08;
     for (const mesh of scene.meshes) {
-      if (mesh.name.startsWith('buildings-') || mesh.isDescendantOf(car)) {
+      if (mesh.name.startsWith('buildings-') || mesh.name.startsWith('trees-') || mesh.isDescendantOf(car)) {
         shadows.addShadowCaster(mesh, false);
         mesh.receiveShadows = true;
       }
     }
   }
+  const tower=scene.getMeshByName('buildings-tower-clock');
+  let previousView:Landmark|undefined;
   let previousMode = -1;
   let attached = false;
   let initialized = false;
@@ -125,7 +146,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   scene.onAfterRenderObservable.add(() => {
     if (!materialsFrozen && scene.isReady()) {
       // Stop lights change every frame and must keep their material mutable.
-      for (const surface of scene.materials) if (surface !== brake && !street.mutable.some(m=>m===surface)) surface.freeze();
+      for (const surface of scene.materials) if (surface !== brake && !landmarks.some(m=>m===surface) && !street.mutable.some(m=>m===surface)) surface.freeze();
       materialsFrozen = true;
     }
   });
@@ -134,19 +155,36 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
   let night = 0;
   function update(props: GameProps, delta: number) {
     const { vehicle, city, paused, cameraMode, cameraDistance } = props;
-    if (cameraMode !== previousMode) {
+    const focus=cameraMode===3 ? props.landmark : undefined;
+    if (cameraMode !== previousMode || focus!==previousView) {
       thawMaterials();
       scene.activeCamera = cameraMode === 3 ? overview : chase;
       scene.shadowsEnabled = cameraMode !== 3;
       scene.fogStart = cameraMode === 3 ? 1800 : 300;
       scene.fogEnd = cameraMode === 3 ? Math.max(5000, extent * 4) : 1250;
       if (cameraMode === 3) {
+        overview.inertialAlphaOffset=overview.inertialBetaOffset=overview.inertialRadiusOffset=0;
+        overview.inertialPanningX=overview.inertialPanningY=0;
+        overview.lowerRadiusLimit=focus?9:40;
+        overview.minZ=focus?0.35:5;
+      }
+      if (focus==='tower' && tower) {
+        const dial=tower.getBoundingInfo().boundingBox.centerWorld;
+        overview.setTarget(dial.clone());
+        overview.setPosition(dial.add(new Vector3(-19,12,-27)));
+      } else if (focus && focus!=='tower') {
+        const [x,y,z,dx,dy,dz]=views[focus];
+        const target=new Vector3(x,terrainHeight(city,x,z)+y,z);
+        overview.setTarget(target);
+        overview.setPosition(target.add(new Vector3(dx,dy,dz)));
+      } else if (cameraMode === 3) {
         const distance = extent * Math.max(1, engine.getRenderHeight() / engine.getRenderWidth());
         overview.setTarget(center.clone());
         overview.setPosition(center.add(new Vector3(distance * 0.35, distance * 0.95, distance * 0.7)));
       }
       initialized = false;
       previousMode = cameraMode;
+      previousView=focus;
     }
     const interactive = cameraMode === 3 && !paused;
     if (canvas && interactive !== attached) {
@@ -170,6 +208,10 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
       const light=dayNightEnabled ? daylight(now,city.origin[1],city.origin[0])
         : { direction: [-0.45,-0.82,-0.35] as [number,number,number], altitude:55, sun:1, day:1, night:0 };
       night=light.night;
+      for(const m of landmarks) {
+        const glow=night*(m.name==='tower-stone'?0.55:0.31);
+        m.emissiveColor.set(glow,glow*0.76,glow*0.47);
+      }
       sun.direction.set(...light.direction);
       sun.intensity=1.8*light.sun;
       sun.diffuse=Color3.Lerp(Color3.FromHexString('#ffad69'),Color3.FromHexString('#fff0d6'),Math.max(0,Math.min(1,light.altitude/25)));
@@ -178,7 +220,7 @@ export function createGameScene(engine: AbstractEngine, initial: GameProps, canv
       scene.clearColor=new Color4(sky.r,sky.g,sky.b,1);scene.fogColor=sky;
     }
     scene.shadowsEnabled=cameraMode!==3 && night<0.99;
-    street.update(now,night,cameraMode===3?overview.target:new Vector3(pose.x,pose.y,pose.z));
+    street.update(now,night,new Vector3(pose.x,pose.y,pose.z));
     headlights.position.set(pose.x-Math.sin(pose.yaw)*1.8,pose.y+0.75,pose.z-Math.cos(pose.yaw)*1.8);
     headlights.direction.set(-Math.sin(pose.yaw),-0.10,-Math.cos(pose.yaw));
     headlights.intensity=cameraMode===3?0:night*4;

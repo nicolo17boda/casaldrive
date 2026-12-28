@@ -1,0 +1,26 @@
+{
+  "counts": [
+    {
+      "source": "row",
+      "trees": 704,
+      "features": 76
+    },
+    {
+      "source": "park",
+      "trees": 701,
+      "features": 39
+    },
+    {
+      "source": "wood",
+      "trees": 8731,
+      "features": 84
+    }
+  ],
+  "instances": 10136,
+  "batches": 211,
+  "triangles": 942750,
+  "instanceBytes": 810880,
+  "placementMs": 34.74262499999986,
+  "geometryMs": 109.81979100000012,
+  "limitations": "NullEngine CPU only. Triangle count before culling. Tree locations, dimensions and species are illustrative."
+}

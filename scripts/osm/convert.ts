@@ -27,6 +27,11 @@ export function numberTag(value: string | undefined, fallback: number) {
   const n = parseFloat(value?.replace(",", ".") ?? "");
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
+export function vegetation(tags: Record<string,string>) {
+  if(tags.natural==='wood' || tags.landuse==='forest')return 'wood' as const;
+  if(tags.leisure==='park' || tags.leisure==='garden')return 'park' as const;
+}
+
 export function convert(
   elements: OsmWay[],
   bbox: [number, number, number, number],
@@ -49,6 +54,7 @@ export function convert(
     const t = e.tags ?? {},
       points = e.geometry.map((p) => project(p.lon, p.lat));
     if (points.some((p) => p.some((n) => !Number.isFinite(n)))) continue;
+    if(t.natural==='tree_row') (city.treeRows??=[]).push({id:e.id,points});
     const closed =
       points.length >= 4 &&
       points[0][0] === points.at(-1)![0] &&
@@ -91,6 +97,7 @@ export function convert(
         t.amenity === "parking" || t.place === "square")
     ) {
       city.areas.push({
+        vegetation:vegetation(t),
         ...(t.surface ? { surface: t.surface } : {}),
         ...(t.amenity === 'parking' ? { parking: true } : {}),
         id: e.id,

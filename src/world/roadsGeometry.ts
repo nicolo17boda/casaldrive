@@ -1,41 +1,21 @@
 import { BufferGeometry, Float32BufferAttribute } from "three";
+import { roadFootprints } from "./roadFootprints";
 import type { City } from "../geo/types";
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bridgeDeckGeometry } from './roadReliefGeometry';
 import { conformToTerrain } from './terrainGeometry';
-export function roadsGeometry(city: City, drivable: boolean) {
+export function roadsGeometry(city: City, drivable: boolean | undefined, footprints = roadFootprints(city)) {
   const vertices: number[] = [];
   const decks:BufferGeometry[]=[];
-  for (const road of city.roads.filter((r) => r.drivable === drivable)) {
+  for (const road of city.roads.filter((r) => drivable === undefined || r.drivable === drivable)) {
     if(road.bridge){decks.push(bridgeDeckGeometry(city,road));continue;}
-    const w = road.width / 2;
-    for (let i = 1; i < road.points.length; i++) {
-      const [x, z] = road.points[i - 1],
-        [u, v] = road.points[i],
-        len = Math.hypot(u - x, v - z);
-      if (!len) continue;
-      const nx = (-(v - z) / len) * w,
-        nz = ((u - x) / len) * w;
-      const a = [x + nx, 0.06, z + nz],
-        b = [u + nx, 0.06, v + nz],
-        c = [u - nx, 0.06, v - nz],
-        d = [x - nx, 0.06, z - nz];
-      vertices.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (const polygon of footprints.get(road) ?? []) {
+      for (let i=1; i<polygon.length-1; i++) {
+        const a=polygon[0], b=polygon[i], c=polygon[i+1];
+        if (Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))<1e-8) continue;
+        for (const [x,z] of [a,b,c]) vertices.push(x,0.06,z);
+      }
     }
-    // Coplanar opaque disks join segments without depth fighting or gaps.
-    for (const [x, z] of road.points)
-      for (let j = 0; j < 12; j++)
-        vertices.push(
-          x,
-          0.06,
-          z,
-          x + Math.cos((-j * Math.PI) / 6) * w,
-          0.06,
-          z + Math.sin((-j * Math.PI) / 6) * w,
-          x + Math.cos((-(j + 1) * Math.PI) / 6) * w,
-          0.06,
-          z + Math.sin((-(j + 1) * Math.PI) / 6) * w,
-        );
   }
   const g = new BufferGeometry();
   g.setAttribute("position", new Float32BufferAttribute(vertices, 3));

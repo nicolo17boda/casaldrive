@@ -3,7 +3,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { Scene } from '@babylonjs/core/scene';
 
 /** Periodic, deterministic aggregate grain. No downloads or canvas dependency. */
-export function asphaltPixels(size = 256) {
+export function asphaltPixels(size = 512) {
   const diffuse = new Uint8Array(size * size * 4);
   const normal = new Uint8Array(size * size * 4);
   const height = new Float32Array(size * size);
@@ -23,7 +23,12 @@ export function asphaltPixels(size = 256) {
     const offset = (y * size + x) * 4;
     const grain = at(x, y);
     const mottling = (coarse(x,y,4)-0.5)*16+(coarse(x,y,16)-0.5)*9;
-    const value = Math.round(148 + grain * 36 + mottling);
+    // Separate darker binder pockets from exposed aggregate. All noise
+    // octaves tile at exactly four metres even where two ways meet.
+    const chips=coarse(x,y,96);
+    const binder=coarse(x,y,32);
+    const pits=grain<0.065 && binder<0.6 ? 32 : 0;
+    const value = Math.round(145 + grain*46 + mottling + (chips-0.5)*35 + (binder-0.5)*14 - pits);
     diffuse.set([value, value + 1, value + 2, 255], offset);
     const nx = (at(x - 1, y) - at(x + 1, y)) * 0.16;
     const ny = (at(x, y - 1) - at(x, y + 1)) * 0.16;
@@ -35,9 +40,9 @@ export function asphaltPixels(size = 256) {
 }
 
 export function asphaltTextures(scene: Scene) {
-  const pixels = asphaltPixels();
-  const diffuse = RawTexture.CreateRGBATexture(pixels.diffuse, 256, 256, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
-  const normal = RawTexture.CreateRGBATexture(pixels.normal, 256, 256, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+  const size=512, pixels = asphaltPixels(size);
+  const diffuse = RawTexture.CreateRGBATexture(pixels.diffuse, size, size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
+  const normal = RawTexture.CreateRGBATexture(pixels.normal, size, size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
   diffuse.name = 'asphalt-grain';
   normal.name = 'asphalt-normal';
   normal.gammaSpace = false;

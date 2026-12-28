@@ -1,5 +1,8 @@
+import type { Landmark } from './world/landmarks';
 import { Component, useEffect, useState, type ReactNode } from "react";
 import GameCanvas from "./components/GameCanvas";
+import LoadingScreen from "./components/LoadingScreen";
+import type { StartupStatus } from "./game/startup";
 import HUD from "./components/HUD";
 import { loadCity, testWorld } from "./geo/loaders";
 import type { City } from "./geo/types";
@@ -29,9 +32,15 @@ export default function App() {
     city: City;
     vehicle: VehicleState;
   } | null>(null);
+  const [status, setStatus] = useState<StartupStatus>("map");
+  const ready = status === "ready";
   const [paused, setPaused] = useState(true);
   const [started, setStarted] = useState(false);
   const [cameraMode, setCameraMode] = useState(3);
+  const [landmark, setLandmark] = useState<Landmark>();
+  useEffect(() => {
+    if (cameraMode !== 3) setLandmark(undefined);
+  }, [cameraMode]);
   const [cameraDistance, setCameraDistance] = useState(11);
   const [engineVolume, setEngineVolume] = useState(0.65);
   const [dayNightEnabled, setDayNightEnabled] = useState(true);
@@ -51,8 +60,9 @@ export default function App() {
     };
   }, []);
   useEffect(
-    () =>
-      bindInput((key) => {
+    () => {
+      if (!ready || !started) return;
+      return bindInput((key) => {
         if (key === "Escape") {
           setPaused((v) => !v);
           (document.activeElement as HTMLElement)?.blur();
@@ -61,40 +71,43 @@ export default function App() {
         if (key === "KeyC") setCameraMode((v) => (v + 1) % 4);
         if (key === "KeyR" && world)
           Object.assign(world.vehicle, createVehicle(world.city.spawn, world.city));
-      }),
-    [world],
+      });
+    },
+    [world, ready, started],
   );
-  if (!world)
-    return (
-      <div className="loading">
-        <div className="brand">
-          casal<span>drive</span>
-        </div>
-        <p>Prepariamo le strade…</p>
-      </div>
-    );
+  if (!world) return <LoadingScreen status="map" />;
   return (
     <ErrorBoundary>
       <main>
         <GameCanvas
+          onStatus={setStatus}
           {...world}
           paused={paused}
           cameraMode={cameraMode}
+          landmark={landmark}
           cameraDistance={cameraDistance}
           engineVolume={engineVolume}
           dayNightEnabled={dayNightEnabled}
         />
-        <HUD
-          paused={paused}
-          {...world}
-          cameraMode={cameraMode}
-          onPause={() => setPaused(true)}
-          onOverview={() => {
-            setCameraMode(mode => mode === 3 ? 0 : 3);
-            (document.activeElement as HTMLElement)?.blur();
-          }}
-        />
-        {paused && (
+        {!ready && <LoadingScreen status={status} city={world.city} />}
+        <div hidden={!ready}>
+          <HUD
+            paused={paused}
+            {...world}
+            cameraMode={cameraMode}
+            landmark={landmark}
+            onLandmark={value => {
+              setLandmark(value);
+              (document.activeElement as HTMLElement)?.blur();
+            }}
+            onPause={() => setPaused(true)}
+            onOverview={() => {
+              setCameraMode(mode => mode === 3 ? 0 : 3);
+              (document.activeElement as HTMLElement)?.blur();
+            }}
+          />
+        </div>
+        {ready && paused && (
           <div className="menu-backdrop">
             <section className="menu">
               <span className="eyebrow">
@@ -134,7 +147,7 @@ export default function App() {
                   (document.activeElement as HTMLElement)?.blur();
                 }}
               >
-                {started ? "Riprendi il viaggio" : "Inizia a guidare"}{" "}
+                {started ? "Riprendi il viaggio" : "Gioca"}{" "}
                 <span>↗</span>
               </button>
               {!started && <button className="preview-city" onClick={() => {
